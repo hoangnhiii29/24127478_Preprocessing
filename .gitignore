@@ -1,9 +1,28 @@
+# Python virtual environment
 .venv/
+
+# Python cache
 __pycache__/
+*.pyc
+.cache/
+
+# Jupyter Notebook
 .ipynb_checkpoints/
+
+# Jupyter Book build output
 _build/
+
+# Local datasets
 data/raw/
 data/processed/
+
+# Environment variables
 .env
 .env.*
-*.pyc
+
+# Local reference documents for Codex
+/EDA_SUMMARY.md
+/preprocessing.md
+
+# Generated preprocessing results
+book/preprocessing_results/

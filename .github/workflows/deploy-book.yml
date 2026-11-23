@@ -1,0 +1,63 @@
+name: Deploy Jupyter Book
+
+# Publishing is opt-in: select GitHub Actions as the Pages source, then run this
+# workflow manually after reviewing the saved notebook outputs.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out book source
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13.9"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Build saved notebook outputs
+        # book/_config.yml disables notebook execution; no raw data is required.
+        run: jupyter-book build book
+
+      - name: Upload the complete HTML book
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: book/_build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
