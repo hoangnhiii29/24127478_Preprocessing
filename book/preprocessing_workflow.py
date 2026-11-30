@@ -7,7 +7,6 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 from sklearn.base import clone
-from threadpoolctl import threadpool_limits
 
 from preprocessing_core import make_pipeline, metrics
 
@@ -16,7 +15,7 @@ def evaluate_configuration(config, Xtrain, ytrain, Xvalidation, yvalidation):
     """Fit only development training rows; return metrics, pipeline and warnings."""
     estimator = make_pipeline(**config)
     started = time.perf_counter()
-    with threadpool_limits(limits=2), warnings.catch_warnings(record=True) as caught:
+    with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         estimator.fit(Xtrain, ytrain)
         probability = estimator.predict_proba(Xvalidation)[:, 1]
@@ -49,7 +48,7 @@ def cross_validate_pipeline(estimator, X, y, meta, folds):
         assert meta.iloc[train].outcome_date.max() < cutoff
         started = time.perf_counter()
         model = clone(estimator)
-        with threadpool_limits(limits=2), warnings.catch_warnings(record=True) as caught:
+        with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             model.fit(X.iloc[train], y.iloc[train])
             probability = model.predict_proba(X.iloc[valid])[:, 1]
@@ -126,52 +125,51 @@ def encoding_diagnostics(estimators, Xtrain, n=1200, seed=42):
     rows, vif_rows = [], []
     positions = np.sort(np.random.default_rng(seed).choice(len(Xtrain), min(n, len(Xtrain)), replace=False))
     sample = Xtrain.iloc[positions]
-    with threadpool_limits(limits=2):
-        for name, estimator in estimators.items():
-            prep = estimator.named_steps["preprocess"]
-            matrix = prep.transform(sample)
-            names = np.asarray(prep.get_feature_names_out())
-            if sparse.issparse(matrix):
-                matrix = matrix.tocsr()
-                memory = matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes
-                nonzero = matrix.nnz
-                dense = matrix.toarray()
+    for name, estimator in estimators.items():
+        prep = estimator.named_steps["preprocess"]
+        matrix = prep.transform(sample)
+        names = np.asarray(prep.get_feature_names_out())
+        if sparse.issparse(matrix):
+            matrix = matrix.tocsr()
+            memory = matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes
+            nonzero = matrix.nnz
+            dense = matrix.toarray()
+        else:
+            dense = np.asarray(matrix)
+            memory, nonzero = dense.nbytes, np.count_nonzero(dense)
+        diagnostics = _full_design_vif(dense)
+        varying = diagnostics["varying"]
+        rank = diagnostics["rank"]
+        rows.append({"encoding": name, "rows_measured": len(sample),
+                     "features": matrix.shape[1], "density": nonzero / matrix.size if not sparse.issparse(matrix)
+                     else nonzero / (matrix.shape[0] * matrix.shape[1]),
+                     "storage_kib": memory / 1024, "nonconstant_columns": int(varying.sum()),
+                     "constant_columns": int((~varying).sum()),
+                     "sampled_full_rank": rank,
+                     "sampled_design_rank_with_intercept": rank + 1,
+                     "sampled_rank_deficient": rank < varying.sum(),
+                     "infinite_vif_columns": int(diagnostics["dependent"].sum()),
+                     "sample_seed": seed})
+        for position, feature in enumerate(names):
+            if not varying[position]:
+                status = "undefined: numerically constant in the diagnostic sample"
+            elif diagnostics["dependent"][position]:
+                status = "infinite: participates in a numerical linear dependence"
+            elif rank < varying.sum():
+                status = "finite: individually identifiable despite other dependent columns"
             else:
-                dense = np.asarray(matrix)
-                memory, nonzero = dense.nbytes, np.count_nonzero(dense)
-            diagnostics = _full_design_vif(dense)
-            varying = diagnostics["varying"]
-            rank = diagnostics["rank"]
-            rows.append({"encoding": name, "rows_measured": len(sample),
-                         "features": matrix.shape[1], "density": nonzero / matrix.size if not sparse.issparse(matrix)
-                         else nonzero / (matrix.shape[0] * matrix.shape[1]),
-                         "storage_kib": memory / 1024, "nonconstant_columns": int(varying.sum()),
-                         "constant_columns": int((~varying).sum()),
-                         "sampled_full_rank": rank,
-                         "sampled_design_rank_with_intercept": rank + 1,
-                         "sampled_rank_deficient": rank < varying.sum(),
-                         "infinite_vif_columns": int(diagnostics["dependent"].sum()),
-                         "sample_seed": seed})
-            for position, feature in enumerate(names):
-                if not varying[position]:
-                    status = "undefined: numerically constant in the diagnostic sample"
-                elif diagnostics["dependent"][position]:
-                    status = "infinite: participates in a numerical linear dependence"
-                elif rank < varying.sum():
-                    status = "finite: individually identifiable despite other dependent columns"
-                else:
-                    status = "finite: full column rank on this sample"
-                vif_rows.append({"encoding": name, "feature": feature,
-                                 "vif": diagnostics["vif"][position],
-                                 "diagnostic_columns": int(varying.sum()),
-                                 "diagnostic_rank_with_intercept": rank + 1,
-                                 "condition_number": diagnostics["condition"],
-                                 "rank_tolerance": diagnostics["rank_tolerance"],
-                                 "null_space_tolerance": diagnostics["null_tolerance"],
-                                 "warnings": "Numerical dependence uses the reported SVD tolerances"
-                                 if diagnostics["dependent"][position] else "",
-                                 "status": status,
-                                 "scope": "full encoded design on a uniform training-row sample; intercept included"})
+                status = "finite: full column rank on this sample"
+            vif_rows.append({"encoding": name, "feature": feature,
+                             "vif": diagnostics["vif"][position],
+                             "diagnostic_columns": int(varying.sum()),
+                             "diagnostic_rank_with_intercept": rank + 1,
+                             "condition_number": diagnostics["condition"],
+                             "rank_tolerance": diagnostics["rank_tolerance"],
+                             "null_space_tolerance": diagnostics["null_tolerance"],
+                             "warnings": "Numerical dependence uses the reported SVD tolerances"
+                             if diagnostics["dependent"][position] else "",
+                             "status": status,
+                             "scope": "full encoded design on a uniform training-row sample; intercept included"})
     return pd.DataFrame(rows), pd.DataFrame(vif_rows)
 
 

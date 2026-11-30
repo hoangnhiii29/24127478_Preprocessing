@@ -39,8 +39,8 @@ jobs:
         uses: actions/configure-pages@v6.0.0
 
       - name: Build saved notebook outputs
-        # book/_config.yml disables notebook execution; no raw data is required.
-        run: jupyter-book build book
+        # The standard-library renderer reads saved outputs; no raw data is required.
+        run: python book/build_book.py
 
       - name: Upload the complete HTML book
         uses: actions/upload-pages-artifact@v5.0.0

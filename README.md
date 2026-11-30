@@ -6,12 +6,24 @@ This project studies hotel booking cancellations with a completed EDA and a tabu
 preprocessing chapter, plus initial inspection of the Intel image dataset.
 [preprocessing.md](preprocessing.md) is the instructor's
 specification; [EDA_SUMMARY.md](EDA_SUMMARY.md) records the completed EDA findings.
-The tabular notebooks execute directly with four supporting Python modules;
-the image chapter uses two helper modules.
+The source notebooks are executed by a local Python runner and published by a
+local static book builder. Both tools use Python's standard library.
 
 ## Environment and dataset
 
 Use **Python 3.13.9** and the pinned packages in [requirements.txt](requirements.txt).
+The direct third-party dependencies are limited to NumPy, pandas, Matplotlib,
+seaborn, scikit-learn, SciPy, statsmodels, missingno, Pillow, and the permitted
+Kaggle downloader `kagglehub`. Python standard-library modules are also used.
+UMAP is implemented locally; notebook execution, displays, persistence, and HTML
+building do not import additional third-party packages.
+
+Allowed packages may install their own dependencies transitively (for example,
+scikit-learn's internal dependencies). These are not independently declared or
+imported by project code. Removing them from the environment would break the
+allowed packages themselves. Create a fresh virtual environment to avoid retaining
+unneeded packages from an older project environment.
+
 If the project environment already exists, activate it from the repository root:
 
 ```powershell
@@ -51,29 +63,40 @@ Legitimate CSV copies can have different hashes because of line endings.
 
 ## Execute and build
 
-Open [the EDA](book/01_EDA_tabular.ipynb) or
-[the preprocessing chapter](book/02_preprocessing_tabular.ipynb) in Jupyter or a
-notebook editor and select the `.venv` Python kernel. Run cells in order or use
-**Run All**. To preserve saved EDA outputs during execution checks, use a temporary
-copy in `book/`.
-
-To execute the preprocessing notebook from PowerShell, activate `.venv` first so
-the `python3` notebook kernel resolves the project Python. No notebook generation
-step is needed:
+Execute the source notebooks from PowerShell with the project environment active:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 book/02_preprocessing_tabular.ipynb
+python book/notebook_runtime.py book/01_EDA_tabular.ipynb
+python book/notebook_runtime.py book/02_preprocessing_tabular.ipynb
+python book/notebook_runtime.py book/04_EDA_image.ipynb
 python -m unittest discover -s tests -v
-jupyter-book build book
+python book/build_book.py
 ```
 
-Execution recomputes experiments, saves notebook outputs, exports all 47 CSVs and
-the manifest, and refits the model. The timeout is per cell. To render saved outputs,
-run `jupyter-book build book` alone. [book/_config.yml](book/_config.yml) disables execution during builds;
-[book/_toc.yml](book/_toc.yml) orders the introduction, tabular EDA/preprocessing,
-and initial image inspection.
+The runner executes code cells in order in a fresh shared namespace, captures
+stdout, tables, Markdown, and Matplotlib plots, and saves notebook outputs. It
+stops if a cell fails. The preprocessing chapter recomputes experiments, exports
+the result CSVs and manifest, and refits the model. Numerical-library thread
+counts are set before imports without a third-party thread-control library.
+
+To render existing saved outputs without executing experiments, run
+`python book/build_book.py` alone. The builder reads notebook JSON, the title in
+[book/_config.yml](book/_config.yml), and the chapter order in
+[book/_toc.yml](book/_toc.yml). It renders HTML tables, embedded images, Markdown,
+and native MathML formulas, and refuses to publish saved runtime-error outputs.
+It uses no external renderer, kernel, Markdown parser, or remote JavaScript/CSS.
+The assignment explicitly permits choosing the static book-building tool; this
+implementation keeps one book and its sources in the repository.
 Open `book/_build/html/index.html` to review the resulting website.
+
+Verified on **1 December 2026** in the existing project environment: all **33 code
+cells across the three notebooks** completed with the local runner; **37 tests
+passed and 1 symlink test was skipped** because Windows did not grant permission
+to create links. All six mandatory tabular coverage checks passed, the saved
+`pickle` pipeline reproduced its predictions, source/helper hashes matched the
+run manifest, and the static book built all four chapters. The original hotel
+CSV retained the SHA-256 recorded above.
 
 ## Intel image dataset initial inspection
 
@@ -94,8 +117,8 @@ update the dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Open the notebook, select the `.venv` kernel, and choose **Restart Kernel & Run
-All**. No manual ZIP download, data copying, or path editing is needed. The first
+Run the image notebook with the local runner shown below. No manual ZIP download,
+data copying, or path editing is needed. The first
 run requires Internet access and write permission in the project directory; the
 notebook calls `kagglehub.dataset_download` through public access without calling
 `login()` or requesting an API token. Once the local dataset is complete and
@@ -112,22 +135,21 @@ To execute and save outputs from the repository root in PowerShell with `.venv`
 activated:
 
 ```powershell
-python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 book/04_EDA_image.ipynb
+python book/notebook_runtime.py book/04_EDA_image.ipynb
 python -m unittest discover -s tests -p "test_image*.py" -v
-jupyter-book build book
+python book/build_book.py
 ```
 
 Alternatively, run from `book/` with the same environment activated:
 
 ```powershell
-python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 04_EDA_image.ipynb
+python notebook_runtime.py 04_EDA_image.ipynb
 ```
 
-`_toc.yml` includes the image chapter in the book. The current
-`execute_notebooks: "off"` setting preserves the rendering of saved chapter
-outputs; `jupyter-book build book` alone does not re-execute the notebook. Run the
-image chapter execution command before building to publish updated results.
-Each **Restart & Run All** initializes variables and recomputes statistics from
+`_toc.yml` includes the image chapter in the book. The builder renders saved
+chapter outputs and does not re-execute the notebook. Run the image chapter
+execution command before building to publish updated results.
+Each runner invocation initializes variables and recomputes statistics from
 the actual images without relying on old outputs. Raw data and cache paths are
 excluded by `.gitignore`; do not commit image data to GitHub.
 
@@ -154,24 +176,15 @@ This chapter covers initial inspection only. In-depth image EDA, pHash duplicate
 detection, resizing, color-space conversion, normalization, augmentation,
 PCA/t-SNE, and model training will be implemented later.
 
-Verified on **23 November 2026**, using Python 3.13.9 and the pinned dependencies:
-
-| Test | Result |
-| --- | --- |
-| Fresh Run | The project cache did not exist; the notebook automatically downloaded dataset version 2 through `kagglehub`, executed all eight code cells, and saved outputs. |
-| Restart & Run All | The complete notebook executed in a new kernel from the repository root and reused the valid cache. |
-| Repeated Execution | Another new kernel ran from `book/`; `kagglehub.dataset_download` was blocked in both repeated runs. No additional download or duplicate payload was created; metadata, summary-table, and sample-list hashes matched the first run. |
-| Jupyter Book | `jupyter-book build book` succeeded and generated `04_EDA_image.html` with tables and the image grid. Three existing heading warnings came from `01_EDA_tabular.ipynb`; the image chapter produced no build warnings. |
-
-Observed results: **6 classes, 14,034 train images, 3,000 test images, 7,301
+The image inspection recorded on **23 November 2026** found **6 classes,
+14,034 train images, 3,000 test images, 7,301
 prediction images; 24,335 successfully decoded images, 0 corrupted image files**.
 The 17,034 readable labeled images meet the initial dataset selection criteria.
-These figures record the verification run; the notebook always recomputes them
-from the data rather than using them as constants. The full project test suite
-had **22 passed, 1 skipped**: Windows did not grant permission to create the
-symlink fixture. Tests for corrupted images, missing/changed cache files, invalid
-manifests, and reproducible sampling all passed. Local execution evidence is
-stored in `.cache/verification/image/` (not committed).
+These figures are historical dataset observations, not a verification claim for
+the revised runner. The notebook recomputes counts from data rather than using
+them as constants. Tests cover corrupted images, missing/changed cache files,
+invalid manifests, and reproducible sampling; a symlink test may be skipped on
+Windows if creating symlinks is not permitted.
 
 ## Code and retained results
 
@@ -181,6 +194,9 @@ stored in `.cache/verification/image/` (not committed).
 | `book/preprocessing_diagnostics.py` | Repeated MCAR/MICE reconstruction, outlier comparisons, and scaling diagnostics. |
 | `book/preprocessing_selection.py` | Fold-contained statistical/tree selection, nested numerical RFECV, PCA, t-SNE, and UMAP. |
 | `book/preprocessing_workflow.py` | Comparison loops, cross-validation, duplicate overlap, and VIF diagnostics. |
+| `book/manual_umap.py` | Local UMAP implementation using only approved numerical libraries. |
+| `book/notebook_runtime.py` | Standard-library notebook execution and display capture, with Matplotlib for plots. |
+| `book/build_book.py` | Standard-library static book renderer, saved tables/plots, and native MathML. |
 | `book/image_dataset.py` | Automatic Intel dataset download, nested split discovery, and local integrity verification. |
 | `book/image_inspection.py` | Image counts, metadata, corruption reporting, sample selection, and initial summary. |
 | `tests/test_preprocessing.py` | Regression checks for preprocessing and leakage safeguards. |
@@ -189,7 +205,8 @@ stored in `.cache/verification/image/` (not committed).
 
 The manifest records seeds, versions, source/helper hashes, cutoffs, and the selected
 configuration. The fitted pipeline is regenerated at
-`data/processed/hotel_cancellation_pipeline.joblib`. To load it, add `book/` to
+`data/processed/hotel_cancellation_pipeline.pkl`, using standard-library `pickle`.
+To load it, add `book/` to
 `sys.path` and retain the recorded library versions and helper class import paths.
 `prepare_predictors` accepts creation records without target/outcome fields;
 `prepare_data` also builds evaluation metadata and labels. Target-encoding training
@@ -205,7 +222,12 @@ Mandatory tabular comparisons include mean/median/mode, KNN 3/5/10, genuine MICE
 10% artificial MCAR masking and RMSE; IQR, Z-score, Isolation Forest and LOF grids,
 DBSCAN, Jaccard and KS; Min-Max, Standard, Robust and Quantile scaling; five
 encodings with VIF; statistical/model selection, numerical RFECV and five-fold F1;
-PCA, t-SNE, and UMAP for this large source dataset. Both quantile output
+PCA, t-SNE, and UMAP for this large source dataset. UMAP remains included because
+the rubric requests it for large datasets: `book/manual_umap.py` builds a fuzzy
+nearest-neighbor graph and optimizes a low-dimensional embedding using approved
+numerical libraries. Its sample size and implementation limitations are disclosed
+in code and the notebook; embeddings are recomputed rather than reusing outputs
+from a removed external implementation. Both quantile output
 distributions are retained, although the instructor permits either one. Levene's
 test is discretionary. Explicit `[Nâng cao]` class resampling is optional and was
 not implemented; the required advanced encoders remain included.

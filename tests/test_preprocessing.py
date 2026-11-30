@@ -15,12 +15,18 @@ import tempfile
 import unittest
 import warnings
 
-import joblib
+import os
+import pickle
+
+# Configure numerical thread pools before importing NumPy/SciPy.
+for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                 "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(variable, "2")
+
 import numpy as np
 import pandas as pd
 from scipy import sparse
 from statsmodels.regression.linear_model import OLS
-from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "book"))
@@ -64,8 +70,7 @@ class PreprocessingRegressionTests(unittest.TestCase):
     def test_prepare_and_pipeline_do_not_mutate_raw_data(self):
         pd.testing.assert_frame_equal(self.raw, self.raw_snapshot)
         feature_snapshot = self.X.copy(deep=True)
-        with threadpool_limits(limits=2):
-            make_pipeline().fit(self.X, self.y)
+        make_pipeline().fit(self.X, self.y)
         pd.testing.assert_frame_equal(self.X, feature_snapshot)
         pd.testing.assert_frame_equal(self.raw, self.raw_snapshot)
 
@@ -81,9 +86,8 @@ class PreprocessingRegressionTests(unittest.TestCase):
         corrupted = values.copy()
         corrupted[mask] = np.nan
         snapshot = corrupted.copy()
-        with threadpool_limits(limits=2):
-            first = mice_reconstruct(corrupted, n_imputations=5, seed=4242, max_iter=3)
-            repeated = mice_reconstruct(corrupted, n_imputations=5, seed=4242, max_iter=3)
+        first = mice_reconstruct(corrupted, n_imputations=5, seed=4242, max_iter=3)
+        repeated = mice_reconstruct(corrupted, n_imputations=5, seed=4242, max_iter=3)
         completed = first["completed_datasets"]
         self.assertEqual(completed.shape, (5, *values.shape))
         self.assertEqual(len(set(first["draw_seeds"])), 5)
@@ -120,10 +124,9 @@ class PreprocessingRegressionTests(unittest.TestCase):
         pd.testing.assert_frame_equal(initial, initial_snapshot)
         # Target encoding needs maturity metadata while fitting, but inference
         # must work without target, outcome status or an outcome timestamp.
-        with threadpool_limits(limits=2):
-            estimator = make_pipeline(encoding="target").fit(self.X, self.y)
-            actual = estimator.predict_proba(prepared)
-            expected = estimator.predict_proba(self.X.loc[indices])
+        estimator = make_pipeline(encoding="target").fit(self.X, self.y)
+        actual = estimator.predict_proba(prepared)
+        expected = estimator.predict_proba(self.X.loc[indices])
         np.testing.assert_allclose(actual, expected, rtol=0, atol=0)
 
     def test_five_outer_folds_purge_future_bookings_and_outcomes(self):
@@ -161,7 +164,7 @@ class PreprocessingRegressionTests(unittest.TestCase):
             probe.loc[probe.index[:4], column] = np.nan
             probe.loc[probe.index[4:8], column] = "__previously_unseen_category__"
         for encoding in ["onehot", "ordinal", "target", "binary", "frequency"]:
-            with self.subTest(encoding=encoding), threadpool_limits(limits=2):
+            with self.subTest(encoding=encoding):
                 estimator = make_pipeline(encoding=encoding)
                 estimator.fit(self.X, self.y)
                 with warnings.catch_warnings():
@@ -206,18 +209,19 @@ class PreprocessingRegressionTests(unittest.TestCase):
         self.assertEqual(selector.transform(matrix).shape[1], int(support.sum()))
         np.testing.assert_array_equal(selector.get_feature_names_out(names), names[support])
 
-    def test_joblib_roundtrip_preserves_pipeline_predictions(self):
-        with threadpool_limits(limits=2):
-            estimator = make_pipeline(
-                selection=MixedSelector(method="chi2", k=10,
-                                        n_numeric=len(NUMERIC_COLUMNS), n_binary=len(BINARY_COLUMNS)),
-            ).fit(self.X, self.y)
+    def test_pickle_roundtrip_preserves_pipeline_predictions(self):
+        estimator = make_pipeline(
+            selection=MixedSelector(method="chi2", k=10,
+                                    n_numeric=len(NUMERIC_COLUMNS), n_binary=len(BINARY_COLUMNS)),
+        ).fit(self.X, self.y)
         probe = self.X.iloc[-20:]
         expected = estimator.predict_proba(probe)
         with tempfile.TemporaryDirectory(prefix="hotel_preprocessing_test_") as directory:
-            artifact = Path(directory) / "pipeline.joblib"
-            joblib.dump(estimator, artifact)
-            reloaded = joblib.load(artifact)
+            artifact = Path(directory) / "pipeline.pkl"
+            with artifact.open("wb") as stream:
+                pickle.dump(estimator, stream, protocol=pickle.HIGHEST_PROTOCOL)
+            with artifact.open("rb") as stream:
+                reloaded = pickle.load(stream)
             np.testing.assert_allclose(reloaded.predict_proba(probe), expected, rtol=0, atol=0)
             np.testing.assert_array_equal(
                 estimator[:-1].get_feature_names_out(), reloaded[:-1].get_feature_names_out(),
@@ -231,32 +235,31 @@ class VarianceInflationTests(unittest.TestCase):
         rng = np.random.default_rng(42)
         first, independent = rng.normal(size=(2, 200))
         values = np.column_stack([first, 3 + 2 * first, independent, np.ones(200)])
-        with threadpool_limits(limits=2):
-            result = _full_design_vif(values)
-            self.assertTrue(np.isinf(result["vif"][:2]).all())
-            self.assertTrue(np.isnan(result["vif"][3]))
-            self.assertFalse(result["varying"][3])
-            self.assertEqual(result["rank"], 2)
-            # The third column remains identifiable even though the other two
-            # are affine duplicates. Its auxiliary regression needs an intercept.
-            auxiliary = np.column_stack([np.ones(200), values[:, :2]])
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                r_squared = OLS(independent, auxiliary).fit().rsquared
-            np.testing.assert_allclose(result["vif"][2], 1 / (1 - r_squared), rtol=1e-10)
-            # Centering and scaling do not change VIF or constant-column status.
-            transformed = values * np.array([-3., .25, 4., 8.]) + np.array([11., -7., 21., 3.])
-            np.testing.assert_allclose(
-                _full_design_vif(transformed)["vif"], result["vif"],
-                rtol=1e-10, atol=1e-12, equal_nan=True,
-            )
-            # Check the nonsingular inverse-correlation case using direct OLS.
-            full_rank = _full_design_vif(values[:, [0, 2]])
-            for position in range(2):
-                target = values[:, [0, 2][position]]
-                other = values[:, [0, 2][1 - position]]
-                r_squared = OLS(target, np.column_stack([np.ones(200), other])).fit().rsquared
-                np.testing.assert_allclose(full_rank["vif"][position], 1 / (1 - r_squared), rtol=1e-10)
+        result = _full_design_vif(values)
+        self.assertTrue(np.isinf(result["vif"][:2]).all())
+        self.assertTrue(np.isnan(result["vif"][3]))
+        self.assertFalse(result["varying"][3])
+        self.assertEqual(result["rank"], 2)
+        # The third column remains identifiable even though the other two
+        # are affine duplicates. Its auxiliary regression needs an intercept.
+        auxiliary = np.column_stack([np.ones(200), values[:, :2]])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r_squared = OLS(independent, auxiliary).fit().rsquared
+        np.testing.assert_allclose(result["vif"][2], 1 / (1 - r_squared), rtol=1e-10)
+        # Centering and scaling do not change VIF or constant-column status.
+        transformed = values * np.array([-3., .25, 4., 8.]) + np.array([11., -7., 21., 3.])
+        np.testing.assert_allclose(
+            _full_design_vif(transformed)["vif"], result["vif"],
+            rtol=1e-10, atol=1e-12, equal_nan=True,
+        )
+        # Check the nonsingular inverse-correlation case using direct OLS.
+        full_rank = _full_design_vif(values[:, [0, 2]])
+        for position in range(2):
+            target = values[:, [0, 2][position]]
+            other = values[:, [0, 2][1 - position]]
+            r_squared = OLS(target, np.column_stack([np.ones(200), other])).fit().rsquared
+            np.testing.assert_allclose(full_rank["vif"][position], 1 / (1 - r_squared), rtol=1e-10)
 
 
 if __name__ == "__main__":
