@@ -1,9 +1,9 @@
-title: Hotel Booking Demand — Data Preprocessing
+title: Hotel Booking Demand & Intel Image Classification — Data Preprocessing
 author: "24127478"
 copyright: "2026"
 only_build_toc_files: true
 execute:
-  # Preserve the completed EDA and publish the separately executed preprocessing outputs.
+  # Render the saved outputs of the separately executed tabular and image notebooks.
   execute_notebooks: "off"
 parse:
   myst_enable_extensions:

@@ -1,7 +1,16 @@
-# Hotel Booking Demand
+# Hotel Booking Demand & Intel Image Classification
 
 This university project studies cancellation prediction from tabular booking data.
 The completed exploratory analysis motivates an executable preprocessing chapter.
+
+The **Intel Image Classification — Dataset Loading & Initial Inspection** chapter
+adds the image-data branch of the project. The notebook automatically downloads
+public data with `kagglehub`, discovers splits and classes from directories, counts
+labeled/unlabeled images, checks metadata and decoding for each image, and displays
+train samples using a fixed seed. The requirement of at least 5 classes and 5,000
+labeled images is evaluated from the actual image-reading results. Original data
+is preserved; in-depth image EDA and an image preprocessing pipeline will follow
+this initial inspection.
 
 The preprocessing chapter defines prediction at booking creation, excludes outcome
 fields and questionable later information, and compares the required techniques on
