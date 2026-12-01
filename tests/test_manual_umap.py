@@ -14,7 +14,7 @@ import numpy as np
 from sklearn.datasets import make_swiss_roll
 from sklearn.manifold import trustworthiness
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "book"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from manual_umap import ManualUMAP  # noqa: E402
 

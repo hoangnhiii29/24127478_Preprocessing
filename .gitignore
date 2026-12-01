@@ -24,5 +24,7 @@ data/processed/
 /EDA_SUMMARY.md
 /preprocessing.md
 
-# Generated preprocessing results
-book/preprocessing_results/
+# Keep result evidence in Git; ignore other generated files and subdirectories.
+/results/tabular/*
+!/results/tabular/*.csv
+!/results/tabular/run_manifest.json

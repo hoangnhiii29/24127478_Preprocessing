@@ -34,9 +34,9 @@ class LibraryPolicyTests(unittest.TestCase):
                 self.assertIn(package, ALLOWED_PACKAGES)
 
     def test_python_and_notebook_sources_import_only_permitted_modules(self):
-        directories = [ROOT / "book", ROOT / "tests"]
+        directories = [ROOT / "src", ROOT / "scripts", ROOT / "tests"]
         local_modules = {path.stem for directory in directories for path in directory.glob("*.py")}
-        permitted = set(sys.stdlib_module_names) | ALLOWED_IMPORTS | local_modules | {"book"}
+        permitted = set(sys.stdlib_module_names) | ALLOWED_IMPORTS | local_modules
         sources = []
         for directory in directories:
             for path in directory.glob("*.py"):

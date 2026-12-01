@@ -225,19 +225,23 @@ def chronological_sample(X, y, meta, n=12000, seed=SEED):
     return X.loc[indices].copy(), y.loc[indices].copy(), meta.loc[indices].copy()
 
 
-def temporal_folds(meta, n_splits=5, min_initial_mature=500):
+def temporal_folds(meta, n_splits=5, min_initial_mature=500, *, validation_start=None):
     """Expanding date-group folds with outcome-maturity purging.
 
     The history is left truncated: noncancelled stays are only observed starting
     July 2015. Reserve an initial period until at least ``min_initial_mature``
     outcomes are available and the first check-out is in the past. This rule uses
     dates only, never target values. Date groups never straddle a fold boundary.
+    ``validation_start`` can postpone evaluation while retaining earlier history
+    for training; it never admits bookings or outcomes from after a cutoff.
     """
     ordered = meta.sort_values("booking_date", kind="stable")
     unique_dates = pd.Index(ordered.booking_date.unique()).sort_values()
     # Hotel operation history before July 2015 has only observed cancellations.
     # A fixed warm-up date reflects the dataset's documented arrival coverage.
     earliest = max(pd.Timestamp("2015-07-15"), ordered.booking_date.min())
+    if validation_start is not None:
+        earliest = max(earliest, pd.Timestamp(validation_start))
     start = None
     for date in unique_dates[unique_dates >= earliest]:
         mature = (ordered.booking_date < date) & (ordered.outcome_date < date)

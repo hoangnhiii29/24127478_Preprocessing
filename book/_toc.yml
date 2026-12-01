@@ -1,6 +1,0 @@
-format: jb-book
-root: intro
-chapters:
-  - file: 01_EDA_tabular
-  - file: 02_preprocessing_tabular
-  - file: 04_EDA_image

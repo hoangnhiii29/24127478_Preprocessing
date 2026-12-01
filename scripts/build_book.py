@@ -314,7 +314,7 @@ def build_book(source, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    source = Path(__file__).resolve().parent
+    source = Path(__file__).resolve().parents[1]
     parser.add_argument("--source", type=Path, default=source)
     parser.add_argument("--output", type=Path, default=source / "_build" / "html")
     args = parser.parse_args()

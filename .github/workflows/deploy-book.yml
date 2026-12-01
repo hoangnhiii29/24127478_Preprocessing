@@ -40,12 +40,12 @@ jobs:
 
       - name: Build saved notebook outputs
         # The standard-library renderer reads saved outputs; no raw data is required.
-        run: python book/build_book.py
+        run: python scripts/build_book.py
 
       - name: Upload the complete HTML book
         uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: book/_build/html
+          path: _build/html
 
   deploy:
     needs: build

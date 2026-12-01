@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "book"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from build_book import build_book, render_markdown, render_notebook
 
@@ -15,10 +15,12 @@ from build_book import build_book, render_markdown, render_notebook
 class StaticBookTests(unittest.TestCase):
     def test_saved_tables_images_source_and_navigation_survive_build(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "book"
+            source = Path(directory) / "project"
             source.mkdir()
-            (source / "_toc.yml").write_text("format: jb-book\nroot: intro\nchapters:\n  - file: results\n", encoding="utf-8")
-            (source / "intro.md").write_text("# Introduction\n\n[Results](results.ipynb)", encoding="utf-8")
+            (source / "book").mkdir()
+            (source / "docs").mkdir()
+            (source / "_toc.yml").write_text("format: jb-book\nroot: docs/intro\nchapters:\n  - file: book/results\n", encoding="utf-8")
+            (source / "docs/intro.md").write_text("# Introduction\n\n[Results](results.ipynb)", encoding="utf-8")
             notebook = {"cells": [
                 {"cell_type": "markdown", "source": ["# Analysis\n", "\n", "Measured result: $x^2$."]},
                 {"cell_type": "code", "source": ["print('<raw>')"], "outputs": [
@@ -27,7 +29,7 @@ class StaticBookTests(unittest.TestCase):
                     {"output_type": "display_data", "data": {"image/png": "aW1hZ2U="}},
                 ]},
             ]}
-            (source / "results.ipynb").write_text(json.dumps(notebook), encoding="utf-8")
+            (source / "book/results.ipynb").write_text(json.dumps(notebook), encoding="utf-8")
             target = Path(directory) / "html"
             self.assertEqual(build_book(source, target), 2)
             page = (target / "results.html").read_text(encoding="utf-8")

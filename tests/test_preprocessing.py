@@ -29,7 +29,7 @@ from scipy import sparse
 from statsmodels.regression.linear_model import OLS
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "book"))
+sys.path.insert(0, str(ROOT / "src"))
 
 from preprocessing_core import (  # noqa: E402
     BINARY_COLUMNS,
@@ -44,7 +44,9 @@ from preprocessing_core import (  # noqa: E402
     split_data,
     temporal_folds,
 )
-from preprocessing_selection import MixedSelector, _inner_temporal_folds  # noqa: E402
+from preprocessing_selection import (  # noqa: E402
+    DEFAULT_RFECV_FOLD_POLICY, MixedSelector, _inner_temporal_folds, selection_temporal_folds,
+)
 from preprocessing_diagnostics import mice_reconstruct  # noqa: E402
 from preprocessing_workflow import _full_design_vif  # noqa: E402
 
@@ -146,7 +148,7 @@ class PreprocessingRegressionTests(unittest.TestCase):
     def test_nested_rfecv_folds_preserve_point_in_time_separation(self):
         # The earliest outer history is the most difficult nested-split case:
         # most of its reconstructed early bookings have only canceled outcomes.
-        outer_train, _ = temporal_folds(self.meta, n_splits=5)[0]
+        outer_train, _ = selection_temporal_folds(self.meta, self.y, n_splits=5)[0]
         meta, labels = self.meta.iloc[outer_train], self.y.iloc[outer_train]
         folds = _inner_temporal_folds(meta, labels, n_splits=5)
         self.assertEqual(len(folds), 5)
@@ -155,6 +157,13 @@ class PreprocessingRegressionTests(unittest.TestCase):
             self.assertLess(meta.iloc[train].booking_date.max(), cutoff)
             self.assertLess(meta.iloc[train].outcome_date.max(), cutoff)
             self.assertEqual(labels.iloc[train].nunique(), 2)
+            self.assertGreaterEqual(len(train), DEFAULT_RFECV_FOLD_POLICY.min_train_rows)
+            self.assertGreaterEqual(len(valid), DEFAULT_RFECV_FOLD_POLICY.min_validation_rows)
+            self.assertGreaterEqual(labels.iloc[train].value_counts().min(),
+                                    DEFAULT_RFECV_FOLD_POLICY.min_train_per_class)
+            self.assertEqual(labels.iloc[valid].nunique(), 2)
+            self.assertGreaterEqual(labels.iloc[valid].value_counts().min(),
+                                    DEFAULT_RFECV_FOLD_POLICY.min_validation_per_class)
 
     def test_all_encoders_handle_missing_and_unseen_values(self):
         probe = self.X.iloc[-12:].copy(deep=True)

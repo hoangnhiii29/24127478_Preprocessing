@@ -140,7 +140,11 @@ def run_notebook(path, output_path=None, max_cells=None):
 
     original_show = plt.show
     original_path = sys.path[:]
-    sys.path.insert(0, str(path.parent))
+    project_root = Path(__file__).resolve().parents[1]
+    # Keep sibling imports available for other notebooks while resolving this
+    # project's helpers independently of the caller's working directory.
+    sys.path[:0] = [str(path.parent), str(project_root / "src"),
+                    str(project_root / "scripts")]
     namespace = {"__name__": "__main__", "__file__": str(path),
                  "display": display, "Markdown": Markdown}
     executed, failed_cell = 0, None

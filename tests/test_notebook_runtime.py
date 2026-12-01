@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "book"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from notebook_runtime import run_notebook
 
@@ -107,11 +107,28 @@ class NotebookRuntimeTests(unittest.TestCase):
             path = Path(directory) / "cli.ipynb"
             write_notebook(path, ["from notebook_runtime import display, Markdown\n"
                                   "display(Markdown('**CLI capture**'))\n"])
-            process = subprocess.run([sys.executable, "-B", str(ROOT / "book/notebook_runtime.py"),
+            process = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/notebook_runtime.py"),
                                       str(path)], text=True, capture_output=True, cwd=ROOT)
             self.assertEqual(process.returncode, 0, process.stderr)
             outputs = json.loads(path.read_text())["cells"][0]["outputs"]
             self.assertEqual(outputs[0]["data"]["text/markdown"], "**CLI capture**")
+
+    def test_cli_resolves_project_helpers_from_root_and_book_working_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            book = Path(directory) / "book"
+            book.mkdir()
+            path = book / "imports.ipynb"
+            for working_directory in (ROOT, ROOT / "book"):
+                with self.subTest(cwd=working_directory):
+                    write_notebook(path, ["import image_dataset\n"
+                                          "from notebook_runtime import display, Markdown\n"
+                                          "display(Markdown('**Helpers loaded**'))\n"])
+                    process = subprocess.run(
+                        [sys.executable, "-B", str(ROOT / "scripts/notebook_runtime.py"), str(path)],
+                        text=True, capture_output=True, cwd=working_directory, timeout=60)
+                    self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+                    outputs = json.loads(path.read_text())["cells"][0]["outputs"]
+                    self.assertEqual(outputs[0]["data"]["text/markdown"], "**Helpers loaded**")
 
 
 if __name__ == "__main__":
