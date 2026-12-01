@@ -1,0 +1,3 @@
+component,choice,accuracy,precision,recall,f1,roc_auc,seconds,train_rows,canceled_train_fraction,warnings
+outlier,none,0.39884786355801505,0.39284895713958284,0.9990673816740498,0.5639456453788702,0.6838593270453843,0.9112092999275774,25110,0.463878932696137,"Found unknown categories in columns [2, 3, 5, 7, 8] during transform. These unknown categories will be encoded as all zeros"
+outlier,winsor,0.3988025038555747,0.39283094976164284,0.9990673816740498,0.5639270908731987,0.6844232917618321,1.0661494000814855,25110,0.463878932696137,"Found unknown categories in columns [2, 3, 5, 7, 8] during transform. These unknown categories will be encoded as all zeros"

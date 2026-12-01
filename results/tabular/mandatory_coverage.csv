@@ -1,0 +1,8 @@
+mandatory_tabular_group,executed
+"Mean/median/mode, KNN 3/5/10 and genuine MICE",True
+"IQR, Z-score, Isolation Forest grids, LOF grids, DBSCAN",True
+Required scaler families,True
+Per-attribute scaling violins across six representations,True
+Five categorical encodings with full-design VIF,True
+Statistical/model selectors with five-fold F1 and numerical RFECV,True
+"PCA, t-SNE and conditional large-dataset UMAP",True

@@ -1,0 +1,6 @@
+encoding,rows_measured,features,density,storage_kib,nonconstant_columns,constant_columns,sampled_full_rank,sampled_design_rank_with_intercept,sampled_rank_deficient,infinite_vif_columns,sample_seed
+onehot,1200,420,0.0514484126984127,308.55859375,211,209,210,211,True,32,42
+ordinal,1200,26,0.8310897435897436,243.75,26,0,26,27,False,0,42
+target,1200,26,0.9628205128205128,243.75,26,0,26,27,False,0,42
+binary,1200,66,0.4341287878787879,618.75,61,5,61,62,False,0,42
+frequency,1200,26,0.9628205128205128,243.75,26,0,26,27,False,0,42

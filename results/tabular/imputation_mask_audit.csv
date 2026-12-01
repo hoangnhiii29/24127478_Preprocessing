@@ -1,0 +1,4 @@
+repeat,sample_rows,mask_seed,observed_cells,artificially_masked_cells,masked_observed_pct
+1,2400,42,31200,3120,10.0
+2,2400,43,31200,3120,10.0
+3,2400,44,31200,3120,10.0

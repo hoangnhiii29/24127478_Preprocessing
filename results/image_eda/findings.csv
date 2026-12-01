@@ -1,0 +1,6 @@
+finding,evidence,next_experiment
+Unequal native image sizes,"37 dimension pairs; 24,267 at dominant size",Compare >=3 resize sizes with SSIM/PSNR and classifier ablations.
+Confirmed duplicate overlap and uncertain perceptual matches,47 exact groups; 87 train exclusions; 40 review-flagged images,Consume keep manifest before training/validation; review unresolved matches.
+Class representation after confirmed-duplicate handling,Train largest/smallest ratio=1.144; exceeds 3: False,Use stratified train/validation splits respecting duplicate groups; report per-class scores.
+RGB channels have different empirical distributions,"R: mean=109.70, std=68.70; G: mean=116.66, std=68.32; B: mean=115.73, std=76.08",Compare color spaces and normalization fitted on training data only.
+Brightness and contrast vary within and between classes,Class median brightness range 85.91–133.47,Test illumination augmentation while preserving scene meaning; measure ablations.

@@ -1,0 +1,4 @@
+split,source_images,within_split_exact_groups,within_split_involved_images,within_split_redundant_copies,within_split_redundant_percent,images_in_globally_repeated_exact_groups,globally_repeated_image_percent
+pred,7301,5,10,5,0.06848376934666484,34,0.4656896315573209
+test,3000,0,0,0,0.0,7,0.23333333333333336
+train,14034,15,30,15,0.10688328345446772,53,0.37765426820578596

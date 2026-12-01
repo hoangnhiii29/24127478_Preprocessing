@@ -1,0 +1,16 @@
+metric,value
+Readable source images,24335.0
+Confirmed exact-pixel groups,47.0
+Images in exact-pixel groups,94.0
+Images in exact-pixel groups (%),0.38627491267721387
+Redundant exact-pixel copies (one representative per group),47.0
+Redundant exact-pixel copies / all images (%),0.19313745633860693
+pHash candidate pairs at distance <= 4,225.0
+Visually confirmed near-pairs,127.0
+Visually distinct pairs retained,38.0
+Visually uncertain pairs retained for review,13.0
+All confirmed exact/near groups,167.0
+Images in all confirmed groups,337.0
+Images in all confirmed groups (%),1.3848366550236286
+Redundant confirmed copies (one per group),170.0
+Redundant confirmed copies / all images (%),0.6985822888843229

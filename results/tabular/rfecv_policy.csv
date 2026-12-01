@@ -1,0 +1,2 @@
+min_train_rows,min_validation_rows,min_train_per_class,min_validation_per_class,split_counts,outer_folds,original_first_validation,first_validation,evaluation_delay_days,fallback_allowed,scope
+200,100,20,20,"5,3,2",5,2015-07-15,2015-09-01,48,False,later_period_with_sufficient_mature_history

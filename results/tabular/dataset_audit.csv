@@ -1,0 +1,9 @@
+,observed,EDA_reference,difference,matches_rounding
+rows,119390.0,119390.0,0.0,True
+columns,32.0,32.0,0.0,True
+complete_duplicates,31994.0,31994.0,0.0,True
+canceled_pct,37.041628277075134,37.04,0.0016282770751345765,True
+company_missing_pct,94.30689337465449,94.31,-0.0031066253455094284,True
+agent_missing_pct,13.686238378423655,13.69,-0.0037616215763449645,True
+country_missing_pct,0.40874445095904177,0.41,-0.0012555490409582037,True
+children_missing_count,4.0,4.0,0.0,True

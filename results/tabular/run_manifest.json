@@ -1,0 +1,73 @@
+{
+  "seed": 42,
+  "python": "3.13.9",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "statsmodels": "0.15.0",
+    "missingno": "0.5.2",
+    "kagglehub": "1.0.3",
+    "Pillow": "13.0.0"
+  },
+  "source_sha256": {
+    "raw": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "eda": "1a6532d07efa9d30b5a1dda1d169e4baebf26662c949cd9c6d356edb5cc0e718"
+  },
+  "selected_name": "best_isolated_scaling",
+  "code_sha256": {
+    "src/image_dataset.py": "256b12677491c8b614b58638776ede2ddf23f31f37ef4a139405d36ecaca3566",
+    "src/image_inspection.py": "7eea822435d32c6c1f2f38e3a862ecdbcff7a49fee215f4a0910178e8d8e06f6",
+    "src/manual_umap.py": "e3bb1b5677cb682a9c4701ba52b8d08431408a49874ccb68b1e40b31d0367fe3",
+    "src/preprocessing_core.py": "daf3e1705af3f5ae261165f1e5d7a629b720f2b60da71164efc23851b4136439",
+    "src/preprocessing_diagnostics.py": "80a5be82a14fd5519424c233f99f1564186356e1288078a5f3147193db82e175",
+    "src/preprocessing_selection.py": "5c64b0ee90ebc6af40642eddba3d76a2e9eabb1f7ffcb28593ba93928f484888",
+    "src/preprocessing_workflow.py": "e97988e22bbc633f2f7177cfca1ee54504515de41a5492d30059d0677cfe60ad",
+    "scripts/build_book.py": "414507b70b6be9b82c8adab526b315dc70682d1ab4306a4eea263a4e25d58ace",
+    "scripts/notebook_runtime.py": "6b4c4dbfe35d690d4e13d8dc3ccdba3c1be2d8a354dc13e39b2a4c290bce9c4f"
+  },
+  "configuration": {
+    "imputation": "median",
+    "scaling": "minmax",
+    "encoding": "onehot",
+    "company": "category",
+    "country": "unknown",
+    "outlier": "none",
+    "selection": "None"
+  },
+  "deduplicate_training": false,
+  "training_cutoff": "2016-01-01",
+  "deployment_cutoff": "2016-07-01",
+  "selection_outer_cv": {
+    "n_splits": 5,
+    "first_validation_start": "2015-09-01",
+    "shared_across_candidates": true,
+    "start_policy": "delay until mature outer history supports nested RFECV",
+    "rfecv_policy": {
+      "min_train_rows": 200,
+      "min_validation_rows": 100,
+      "min_train_per_class": 20,
+      "min_validation_per_class": 20,
+      "split_counts": [
+        5,
+        3,
+        2
+      ]
+    },
+    "sensitivity_min_validation_rows": [
+      100,
+      200
+    ],
+    "sensitivity_selects_policy": false
+  },
+  "final_train_before_dedup": 54296,
+  "final_train_rows": 54296,
+  "test_rows": 53137,
+  "final_design_columns": 622,
+  "umap_status": "Executed: manual UMAP with exact Euclidean neighbors, adaptive fuzzy union, spectral initialization and 250 epochs of negative-sampling optimization; same disclosed training-only pre-PCA sample. No out-of-sample transform; coordinates differ from umap-learn.",
+  "test_evaluations": 1,
+  "scope": "retrospective arrival-window extract with outcome-mature development cohorts"
+}

@@ -1,0 +1,8 @@
+experiment,row_cap_or_actual,scope
+MCAR reconstruction,2400,3 masks; 7 required configurations plus single-iterative comparator; MICE m=5
+Outlier detectors / deletion,4000,all methods share the same training sample
+Distribution / scaling plots,5000,"earlier fit block, later diagnostic block"
+Feature-selection CV,6000,same 5 purged outer folds; start delayed until nested RFECV has sufficient history
+PCA / t-SNE / UMAP plots,1200,training-only visualization; manually implemented UMAP for the large source dataset
+Component ablations,25110,all eligible training and validation rows
+Final refit,54296,all mature development rows; test evaluated once

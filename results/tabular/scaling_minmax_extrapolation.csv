@@ -1,0 +1,10 @@
+feature,later_rows,earlier_raw_min,earlier_raw_max,later_scaled_min,later_scaled_max,later_below_zero_fraction,later_above_one_fraction
+lead_time,2500,0.0,629.0,0.0,0.7058823529411765,0.0,0.0
+stays_in_weekend_nights,2500,0.0,8.0,0.0,1.5,0.0,0.0004
+stays_in_week_nights,2500,0.0,20.0,0.0,1.5,0.0,0.0008
+adults,2500,0.0,50.0,0.0,0.06,0.0,0.0
+children,2500,0.0,2.0,0.0,1.0,0.0,0.0
+babies,2500,0.0,1.0,0.0,1.0,0.0,0.0
+previous_cancellations,2500,0.0,26.0,0.0,0.5,0.0,0.0
+previous_bookings_not_canceled,2500,0.0,3.0,0.0,8.333333333333332,0.0,0.0056
+adr,2500,0.0,277.0,0.0,0.9983032490974728,0.0,0.0

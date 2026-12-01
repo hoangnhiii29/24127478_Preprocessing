@@ -1,0 +1,5 @@
+attribute,category,rows,canceled_fraction
+hotel,City Hotel,771,0.5201037613488976
+hotel,Resort Hotel,429,0.30536130536130535
+deposit_type,No Deposit,891,0.25140291806958476
+deposit_type,Non Refund,309,0.9967637540453075

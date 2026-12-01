@@ -1,0 +1,9 @@
+feature,q1,q3,iqr,lower_fence,upper_fence,used_for_iqr,decision
+lead_time,18.0,215.25,197.25,-277.875,511.125,True,Apply 1.5-IQR fences
+stays_in_weekend_nights,0.0,2.0,2.0,-3.0,5.0,True,Apply 1.5-IQR fences
+stays_in_week_nights,1.0,3.0,2.0,-2.0,6.0,True,Apply 1.5-IQR fences
+adults,2.0,2.0,0.0,2.0,2.0,False,Skip: zero IQR; rare values need domain review
+children,0.0,0.0,0.0,0.0,0.0,False,Skip: zero IQR; rare values need domain review
+babies,0.0,0.0,0.0,0.0,0.0,False,Skip: zero IQR; rare values need domain review
+previous_cancellations,0.0,0.0,0.0,0.0,0.0,False,Skip: zero IQR; rare values need domain review
+previous_bookings_not_canceled,0.0,0.0,0.0,0.0,0.0,False,Skip: zero IQR; rare values need domain review

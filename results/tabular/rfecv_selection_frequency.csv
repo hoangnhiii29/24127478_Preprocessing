@@ -1,0 +1,16 @@
+feature,selected_folds,total_folds,selection_frequency
+numeric__arrival_date_year,5,5,1.0
+numeric__previous_cancellations,5,5,1.0
+numeric__arrival_month_cos,4,5,0.8
+numeric__arrival_month_sin,4,5,0.8
+numeric__booking_month_cos,4,5,0.8
+numeric__lead_time,4,5,0.8
+numeric__adults,3,5,0.6
+numeric__arrival_dow_sin,3,5,0.6
+numeric__previous_bookings_not_canceled,3,5,0.6
+numeric__arrival_dow_cos,2,5,0.4
+numeric__booking_month_sin,2,5,0.4
+numeric__stays_in_weekend_nights,2,5,0.4
+numeric__babies,1,5,0.2
+numeric__children,1,5,0.2
+numeric__stays_in_week_nights,1,5,0.2

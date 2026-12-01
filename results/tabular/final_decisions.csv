@@ -1,0 +1,9 @@
+component,selected
+imputation,median
+scaling,minmax
+encoding,onehot
+company,category
+country,unknown
+outlier,none
+selection,retain all eligible predictors
+duplicate_policy,keep observed booking frequencies

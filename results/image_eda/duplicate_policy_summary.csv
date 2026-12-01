@@ -1,0 +1,4 @@
+split,source_images,retained_analysis_images,review_flagged_images,excluded_images,excluded_percent
+train,14034,13947,30,87,0.6199230440359128
+test,3000,3000,7,0,0.0
+pred,7301,7210,3,91,1.2464046021093

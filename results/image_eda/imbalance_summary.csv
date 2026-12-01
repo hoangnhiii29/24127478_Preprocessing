@@ -1,0 +1,5 @@
+view,split,images,largest_class,smallest_class,imbalance_ratio,exceeds_three
+original,train,14034,mountain,buildings,1.1465084436330444,False
+original,test,3000,glacier,buildings,1.265446224256293,False
+retained,train,13947,mountain,buildings,1.1437728937728937,False
+retained,test,3000,glacier,buildings,1.265446224256293,False

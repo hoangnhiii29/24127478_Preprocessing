@@ -1,0 +1,6 @@
+outer_fold,train_rows,validation_rows,train_booking_min,train_booking_max,train_outcome_max,validation_booking_min,validation_booking_max,train_class_0,train_class_1,validation_class_0,validation_class_1,inner_folds,status,fallback_used,original_first_validation,first_validation,evaluation_delay_days,schedule_reason,selected_numeric_features,outer_f1
+1,2171,430,2013-06-24,2015-08-29,2015-08-31,2015-09-01,2015-09-15,837,1334,294,136,5,selected,False,2015-07-15,2015-09-01,48,postponed_until_nested_history_sufficient,6,0.5648535564853556
+2,2619,435,2013-06-24,2015-09-15,2015-09-15,2015-09-16,2015-10-06,1153,1466,312,123,5,selected,False,2015-07-15,2015-09-01,48,postponed_until_nested_history_sufficient,12,0.7266881028938906
+3,3306,425,2013-06-24,2015-10-05,2015-10-06,2015-10-07,2015-10-29,1698,1608,295,130,5,selected,False,2015-07-15,2015-09-01,48,postponed_until_nested_history_sufficient,9,0.8135593220338984
+4,4458,426,2013-06-24,2015-10-28,2015-10-29,2015-10-30,2015-11-18,2262,2196,196,230,5,selected,False,2015-07-15,2015-09-01,48,postponed_until_nested_history_sufficient,15,0.9533898305084746
+5,4988,447,2013-06-24,2015-11-18,2015-11-18,2015-11-19,2015-12-30,2595,2393,328,119,5,selected,False,2015-07-15,2015-09-01,48,postponed_until_nested_history_sufficient,2,0.8412698412698413

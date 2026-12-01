@@ -1,0 +1,13 @@
+scope,pixel_identical,label_conflict,candidate_pairs
+pred-test,False,False,14
+pred-test,True,False,4
+pred-train,False,False,55
+pred-train,True,False,20
+test-train,False,False,35
+test-train,True,True,3
+within_pred,False,False,13
+within_pred,True,False,5
+within_test,False,False,4
+within_train,False,False,57
+within_train,True,False,5
+within_train,True,True,10

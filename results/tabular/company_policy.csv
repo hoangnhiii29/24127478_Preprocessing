@@ -1,0 +1,4 @@
+component,choice,accuracy,precision,recall,f1,roc_auc,seconds,train_rows,canceled_train_fraction,warnings
+company,category,0.39884786355801505,0.39284895713958284,0.9990673816740498,0.5639456453788702,0.6838593270453843,0.9952473999001086,25110,0.463878932696137,"Found unknown categories in columns [2, 3, 5, 7, 8] during transform. These unknown categories will be encoded as all zeros"
+company,drop,0.39866642474825364,0.3927769375315092,0.9990673816740498,0.563871434681054,0.6824792217511966,0.9288396999472752,25110,0.463878932696137,"Found unknown categories in columns [2, 3, 5, 7] during transform. These unknown categories will be encoded as all zeros"
+company,indicator,0.39857570534337294,0.3927409376288896,0.9990673816740498,0.5638343366558111,0.682579958795277,1.0840469000395387,25110,0.463878932696137,"Found unknown categories in columns [2, 3, 5, 7] during transform. These unknown categories will be encoded as all zeros"
