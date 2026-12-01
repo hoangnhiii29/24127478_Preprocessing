@@ -3,11 +3,40 @@
 **Student:** Nguyen Hoang Nhi. **Student ID:** 24127478.
 
 This project studies hotel booking cancellations with a completed EDA and a tabular
-preprocessing chapter, plus initial inspection of the Intel image dataset.
-[preprocessing.md](preprocessing.md) is the instructor's
-specification; [EDA_SUMMARY.md](EDA_SUMMARY.md) records the completed EDA findings.
+preprocessing chapter, plus statistical EDA of the Intel image dataset.
 The source notebooks are executed by a local Python runner and published by a
 local static book builder. Both tools use Python's standard library.
+
+## Repository layout
+
+`book/` contains only source notebooks, including their saved outputs.
+Reusable Python modules live in `src/`; execution and website-building tools live
+in `scripts/`. Run the commands below from the repository root unless stated
+otherwise.
+
+```text
+book/               Source notebooks (.ipynb only)
+src/                Reusable preprocessing and image-inspection modules
+scripts/            Notebook runner and static book builder
+docs/               Introduction and supporting documentation
+results/tabular/    Retained tabular CSV evidence and run manifest
+results/image_eda/  Image EDA statistics, duplicate decisions, and run manifest
+data/raw/           Local original datasets (ignored)
+data/processed/     Generated datasets and fitted pipeline (ignored)
+tests/              Regression tests
+.github/workflows/  GitHub Pages workflow
+_build/html/        Generated website (ignored)
+_config.yml         Book title and author
+_toc.yml            Introduction and notebook chapter order
+README.md           Setup, execution, and project notes
+requirements.txt    Pinned dependencies
+.gitignore          Local data, cache, and build exclusions
+```
+
+The runner and notebook setup locate `src/` and `scripts/` from repository
+markers. Shared modules keep their existing import names so the saved `pickle`
+pipeline can still resolve its helper classes. Book configuration remains at the
+repository root and references `docs/intro.md` and notebooks under `book/`.
 
 ## Environment and dataset
 
@@ -54,7 +83,7 @@ outside Git.
 Optionally, prepare the dataset in advance from the repository root:
 
 ```powershell
-python -c "from pathlib import Path; from book.preprocessing_core import ensure_dataset; print(ensure_dataset(Path.cwd()))"
+python -c "from pathlib import Path; import sys; sys.path.insert(0, 'src'); from preprocessing_core import ensure_dataset; print(ensure_dataset(Path.cwd()))"
 ```
 
 The input used for the saved results has SHA-256
@@ -67,11 +96,11 @@ Execute the source notebooks from PowerShell with the project environment active
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python book/notebook_runtime.py book/01_EDA_tabular.ipynb
-python book/notebook_runtime.py book/02_preprocessing_tabular.ipynb
-python book/notebook_runtime.py book/04_EDA_image.ipynb
+python scripts/notebook_runtime.py book/01_EDA_tabular.ipynb
+python scripts/notebook_runtime.py book/02_preprocessing_tabular.ipynb
+python scripts/notebook_runtime.py book/04_EDA_image.ipynb
 python -m unittest discover -s tests -v
-python book/build_book.py
+python scripts/build_book.py
 ```
 
 The runner executes code cells in order in a fresh shared namespace, captures
@@ -81,27 +110,37 @@ the result CSVs and manifest, and refits the model. Numerical-library thread
 counts are set before imports without a third-party thread-control library.
 
 To render existing saved outputs without executing experiments, run
-`python book/build_book.py` alone. The builder reads notebook JSON, the title in
-[book/_config.yml](book/_config.yml), and the chapter order in
-[book/_toc.yml](book/_toc.yml). It renders HTML tables, embedded images, Markdown,
+`python scripts/build_book.py` alone. The builder reads notebook JSON, the title in
+[_config.yml](_config.yml), and the chapter order in
+[_toc.yml](_toc.yml). It renders HTML tables, embedded images, Markdown,
 and native MathML formulas, and refuses to publish saved runtime-error outputs.
 It uses no external renderer, kernel, Markdown parser, or remote JavaScript/CSS.
 The assignment explicitly permits choosing the static book-building tool; this
 implementation keeps one book and its sources in the repository.
-Open `book/_build/html/index.html` to review the resulting website.
+Open `_build/html/index.html` to review the resulting website.
 
-Verified on **1 December 2026** in the existing project environment: all **33 code
-cells across the three notebooks** completed with the local runner; **37 tests
-passed and 1 symlink test was skipped** because Windows did not grant permission
-to create links. All six mandatory tabular coverage checks passed, the saved
-`pickle` pipeline reproduced its predictions, source/helper hashes matched the
-run manifest, and the static book built all four chapters. The original hotel
-CSV retained the SHA-256 recorded above.
+Historical folder-reorganization checks on **1 December 2026**: **38 tests passed
+and 1 symlink test was skipped** because Windows did not grant permission to
+create links. All **34 code cells** passed syntax checks, and the setup cell of
+each notebook executed successfully from both the repository root and `book/`
+(six smoke runs saved outside the source notebooks). The static book built all
+four chapters with valid navigation, and the existing fitted `pickle` pipeline
+still loaded with helpers from `src/`. The original hotel CSV retained the SHA-256
+recorded above; at that stage, all saved notebook outputs and retained result files
+were unchanged.
 
-## Intel image dataset initial inspection
+RFECV policy verification on **1 December 2026** ran **55 tests: 54 passed and
+1 Windows symlink test was skipped**. On the fixed **6,000-row training sample**,
+the common outer-CV start moves from **15 July to 1 September 2015**, a delay of
+**48 days**. All five outer training histories support five inner folds. The
+first outer fold's inner validation windows contain **108, 101, 102, 111, and
+101 rows**, with at least **25 observations per class** in every window. These
+figures document the regression checks and fold-planning verification.
 
-Notebook [04_EDA_image.ipynb](book/04_EDA_image.ipynb) implements **Dataset Loading &
-Initial Inspection** in English. The source is
+## Intel image dataset EDA
+
+Notebook [04_EDA_image.ipynb](book/04_EDA_image.ipynb) implements **Dataset Loading,
+Initial Inspection, and Statistical EDA** in English. The source is
 [Intel Image Classification on Kaggle](https://www.kaggle.com/datasets/puneet6060/intel-image-classification),
 identifier `puneet6060/intel-image-classification`, with dataset version 2 pinned for
 reproducibility across runs. The
@@ -135,15 +174,15 @@ To execute and save outputs from the repository root in PowerShell with `.venv`
 activated:
 
 ```powershell
-python book/notebook_runtime.py book/04_EDA_image.ipynb
+python scripts/notebook_runtime.py book/04_EDA_image.ipynb
 python -m unittest discover -s tests -p "test_image*.py" -v
-python book/build_book.py
+python scripts/build_book.py
 ```
 
 Alternatively, run from `book/` with the same environment activated:
 
 ```powershell
-python notebook_runtime.py 04_EDA_image.ipynb
+python ../scripts/notebook_runtime.py 04_EDA_image.ipynb
 ```
 
 `_toc.yml` includes the image chapter in the book. The builder renders saved
@@ -172,47 +211,81 @@ fixed seed, with one train class per row and up to three readable images per cla
 The notebook preserves original images and reads pixels one image at a time
 without loading the entire dataset into RAM.
 
-This chapter covers initial inspection only. In-depth image EDA, pHash duplicate
-detection, resizing, color-space conversion, normalization, augmentation,
-PCA/t-SNE, and model training will be implemented later.
+The statistical EDA adds 64-bit pHash candidate detection, decoded-pixel SHA-256
+confirmation, class proportions and the largest/smallest class ratio, complete
+RGB histograms and Gaussian KDE, and per-image brightness/contrast boxplots.
+Histogram and KDE calculations use all native-size pixels; KDE uses a fixed
+bandwidth of 3 intensity units and has no boundary correction. Brightness and
+contrast use mean and population standard deviation of the luminance proxy
+`0.299 R + 0.587 G + 0.114 B`.
 
-The image inspection recorded on **23 November 2026** found **6 classes,
+Duplicate decisions are retained in `results/image_eda/duplicate_manifest.csv`.
+Use `training_keep` to select training observations. Exact-pixel copies and
+explicitly reviewed near pairs can trigger exclusions; unconfirmed perceptual
+matches carry review flags. Official test images are preserved, and confirmed
+train copies of test images are excluded from the training view. The notebook
+also records exclusions in the unlabeled prediction view and quarantines
+confirmed training groups with contradictory labels. Original files are never
+deleted or rewritten. CSV exports contain relative paths, and `run_manifest.json`
+records dataset integrity, software versions, decisions, and result checksums.
+
+The planned `05_preprocessing_image.ipynb` chapter will compare resizing,
+color-space conversion, normalization, augmentation, PCA/t-SNE, and classifiers.
+KS tests belong to its before/after-normalization comparisons; this EDA chapter
+does not report them as completed.
+
+The original image inventory contains **6 classes,
 14,034 train images, 3,000 test images, 7,301
 prediction images; 24,335 successfully decoded images, 0 corrupted image files**.
 The 17,034 readable labeled images meet the initial dataset selection criteria.
-These figures are historical dataset observations, not a verification claim for
-the revised runner. The notebook recomputes counts from data rather than using
-them as constants. Tests cover corrupted images, missing/changed cache files,
-invalid manifests, and reproducible sampling; a symlink test may be skipped on
-Windows if creating symlinks is not permitted.
+The notebook recomputes counts and statistics from the verified data rather than
+using these observations as constants. Tests cover corrupted images,
+missing/changed cache files, invalid manifests, reproducible sampling,
+duplicate-search completeness and split policies, and full-pixel statistics.
+A symlink test may be skipped on Windows if creating symlinks is not permitted.
 
 ## Code and retained results
 
 | Source | Purpose |
 | --- | --- |
-| `book/preprocessing_core.py` | Feature schema, availability exclusions, dates, temporal splits, imputers, encoders, and sklearn pipelines. |
-| `book/preprocessing_diagnostics.py` | Repeated MCAR/MICE reconstruction, outlier comparisons, and scaling diagnostics. |
-| `book/preprocessing_selection.py` | Fold-contained statistical/tree selection, nested numerical RFECV, PCA, t-SNE, and UMAP. |
-| `book/preprocessing_workflow.py` | Comparison loops, cross-validation, duplicate overlap, and VIF diagnostics. |
-| `book/manual_umap.py` | Local UMAP implementation using only approved numerical libraries. |
-| `book/notebook_runtime.py` | Standard-library notebook execution and display capture, with Matplotlib for plots. |
-| `book/build_book.py` | Standard-library static book renderer, saved tables/plots, and native MathML. |
-| `book/image_dataset.py` | Automatic Intel dataset download, nested split discovery, and local integrity verification. |
-| `book/image_inspection.py` | Image counts, metadata, corruption reporting, sample selection, and initial summary. |
+| `src/preprocessing_core.py` | Feature schema, availability exclusions, dates, temporal splits, imputers, encoders, and sklearn pipelines. |
+| `src/preprocessing_diagnostics.py` | Repeated MCAR/MICE reconstruction, outlier comparisons, and scaling diagnostics. |
+| `src/preprocessing_selection.py` | Fold-contained statistical/tree selection, nested numerical RFECV, PCA, t-SNE, and UMAP. |
+| `src/preprocessing_workflow.py` | Comparison loops, cross-validation, duplicate overlap, and VIF diagnostics. |
+| `src/manual_umap.py` | Local UMAP implementation using only approved numerical libraries. |
+| `scripts/notebook_runtime.py` | Standard-library notebook execution and display capture, with Matplotlib for plots. |
+| `scripts/build_book.py` | Standard-library static book renderer, saved tables/plots, and native MathML. |
+| `src/image_dataset.py` | Automatic Intel dataset download, nested split discovery, and local integrity verification. |
+| `src/image_inspection.py` | Image counts, metadata, corruption reporting, sample selection, and initial summary. |
+| `src/image_duplicates.py` | pHash candidate search, decoded-pixel identity, and deterministic duplicate keep/exclude decisions. |
+| `src/image_statistics.py` | Full-pixel RGB histograms/KDE and image-level brightness/contrast. |
 | `tests/test_preprocessing.py` | Regression checks for preprocessing and leakage safeguards. |
 | `tests/test_image_inspection.py` | Regression checks for image dataset preparation and initial inspection. |
-| `book/preprocessing_results/` | All 47 CSVs and `run_manifest.json`, including detailed results only summarized in notebook displays. |
+| `tests/test_image_duplicates.py` | Duplicate-search completeness, collision handling, and split/label safeguards. |
+| `tests/test_image_statistics.py` | Pixel-weighted summaries, full-count KDE, and image-level intensity checks. |
+| `results/tabular/` | Exported result CSVs and `run_manifest.json`, retained as reproducible evidence separately from the source notebooks. |
+
+The preprocessing notebook retains its summary tables and includes a full-results
+appendix showing the exported result tables without row or column truncation,
+with scientific notation for floating-point values. Commit the result CSVs and
+`run_manifest.json` with the notebook so a fresh clone contains the detailed
+evidence. Other generated files in the results directory remain ignored.
+
+Running the preprocessing notebook recomputes its result CSVs and
+`run_manifest.json` with the revised RFECV history policy. Source/helper hashes
+use the current `src/` and `scripts/` layout. The EDA notebook retains its separately executed
+outputs; rerunning preprocessing does not alter the EDA or raw dataset.
 
 The manifest records seeds, versions, source/helper hashes, cutoffs, and the selected
 configuration. The fitted pipeline is regenerated at
 `data/processed/hotel_cancellation_pipeline.pkl`, using standard-library `pickle`.
-To load it, add `book/` to
+To load it, add `src/` to
 `sys.path` and retain the recorded library versions and helper class import paths.
 `prepare_predictors` accepts creation records without target/outcome fields;
 `prepare_data` also builds evaluation metadata and labels. Target-encoding training
 requires date metadata, never predictor dates.
 
-`.venv/`, `.cache/`, Python caches, raw/processed data, and `book/_build/` remain
+`.venv/`, `.cache/`, Python caches, raw/processed data, and `_build/` remain
 local and ignored. Source notebooks with saved outputs, helpers, tests, book
 configuration, and experimental evidence belong in the source repository.
 
@@ -223,7 +296,7 @@ Mandatory tabular comparisons include mean/median/mode, KNN 3/5/10, genuine MICE
 DBSCAN, Jaccard and KS; Min-Max, Standard, Robust and Quantile scaling; five
 encodings with VIF; statistical/model selection, numerical RFECV and five-fold F1;
 PCA, t-SNE, and UMAP for this large source dataset. UMAP remains included because
-the rubric requests it for large datasets: `book/manual_umap.py` builds a fuzzy
+the rubric requests it for large datasets: `src/manual_umap.py` builds a fuzzy
 nearest-neighbor graph and optimizes a low-dimensional embedding using approved
 numerical libraries. Its sample size and implementation limitations are disclosed
 in code and the notebook; embeddings are recomputed rather than reusing outputs
@@ -236,6 +309,31 @@ Chronological reconstruction, outcome-maturity purging, duplicate sensitivity,
 repeated masks, normalized errors, ablations, dummy baselines, and tests are additional
 safeguards. EDA recommendations guide comparisons; its Little-test result is
 qualified as unreliable. VIF and PCA explained variance are reported separately.
+
+Numerical RFECV uses a predeclared history policy: at least 200 rows in each
+inner training fold, 100 in each inner validation fold, and 20 observations per
+class in both. Consecutive booking-date groups accumulate rows into roughly
+balanced validation windows. The common five outer folds start only when every
+mature outer training history supports the preferred **five inner folds**;
+the outer planner delays the start to meet that requirement. All feature-selection
+candidates and final pipeline CV share that schedule. The inner-fold helper and
+sensitivity diagnostic can reduce split counts from 5 to 3, then 2 when needed;
+every used fold must satisfy the same minima, and actual counts are reported.
+Earlier mature observations remain training history. The scores therefore cover
+the later period, rather than the initial startup phase. No keep-all fallback
+is counted as a successful RFECV selection.
+
+The thresholds are operational safeguards, not statistical guarantees. Class
+labels check the declared support conditions; no model score chooses cutoffs.
+`rfecv_policy.csv`, `rfecv_outer_audit.csv`, and `rfecv_inner_audit.csv` record the
+policy, effective fold counts, date ranges, and class/row support. Numerical-only
+outer-fold selections, selection frequencies, pairwise Jaccard, individual inner
+F1 scores, and RFECV curves are exported separately. The descriptive
+`selection_subset_jaccard.csv` compares methods fitted to the full sample;
+it is not the across-outer-fold stability measure. A 200-row validation-minimum
+sensitivity diagnostic uses the same fixed outer folds and records unsupported
+histories explicitly; its scores do not select policies or the final pipeline.
+The manifest records the thresholds and actual first outer validation date.
 
 The final pipeline uses validation selection followed by one frozen test
 evaluation. This dataset has no initial snapshots or stable booking IDs. Date
@@ -250,10 +348,10 @@ runs even when seeds and dependencies match.
 When ready to publish, choose **Settings → Pages → Source: GitHub Actions** in the
 GitHub repository, then manually run **Deploy Jupyter Book** from its Actions tab.
 The workflow in [.github/workflows/deploy-book.yml](.github/workflows/deploy-book.yml)
-builds saved notebook outputs and deploys `book/_build/html` as a Pages artifact.
+builds saved notebook outputs and deploys `_build/html` as a Pages artifact.
 Generated HTML stays out of the source branch; the workflow runs only on manual
 dispatch. Commit and push the reviewed sources before invoking it.
 
-The complete assignment still requires the remaining image EDA and preprocessing
-work, plus a published single Jupyter Book submitted as a GitHub Pages link on
-Moodle. The initial image inspection does not complete those remaining deliverables.
+The complete assignment still requires the image preprocessing experiments,
+review of unresolved perceptual matches, and a published single Jupyter Book
+submitted as a GitHub Pages link on Moodle.
