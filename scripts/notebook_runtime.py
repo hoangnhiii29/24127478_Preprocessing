@@ -127,10 +127,14 @@ def run_notebook(path, output_path=None, max_cells=None):
     path = Path(path).resolve()
     destination = Path(output_path).resolve() if output_path else path
     notebook = json.loads(path.read_text(encoding="utf-8-sig"))
+    notebook.setdefault("metadata", {}).pop("ablation_refresh", None)
+
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
             cell["execution_count"] = None
             cell["outputs"] = []
+            for key in ("execution_scope", "coverage_output_refresh", "ablation_refresh"):
+                cell.setdefault("metadata", {}).pop(key, None)
     if max_cells is not None and max_cells < 1:
         raise ValueError("max_cells must be a positive integer.")
 

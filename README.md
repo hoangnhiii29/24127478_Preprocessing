@@ -299,17 +299,48 @@ uses disk cache plus memory for the current PCA fit; the full dataset is used fo
 classifier comparisons, while the t-SNE visualization explicitly samples training
 pairs.
 
-Image preprocessing verification on **2 December 2026**: all **16 code cells**
+Historical image preprocessing verification on **2 December 2026**: all **16 code cells**
 executed successfully on the real dataset (about 16.5 minutes), producing **14
 figures** and **29 CSV tables**. The full suite ran **102 tests: 101 passed, 1
 Windows symlink test skipped**. The static builder rendered all **5 chapters**.
 A loaded fitted artifact reproduced the saved predictions on 30 actual test images.
 
-Validation selected **32x32 RGB, Min-Max [0,1], augmentation, PCA50 and Logistic
-Regression**: validation macro F1 **0.5498**, official test macro F1 **0.5195** and
-accuracy **0.5357**. Combining individual factor winners did not outperform this
-candidate. These are simple-classifier results under the declared feature adapter,
-not a claim about state-of-the-art image recognition or a significant improvement.
+The historical run selected **32x32 RGB, Min-Max [0,1], augmentation, PCA50 and
+Logistic Regression**: validation macro F1 **0.5498**, official test macro F1
+**0.5195** and accuracy **0.5357**. Combining individual factor winners did not
+outperform this candidate. These are simple-classifier results under the declared
+feature adapter, not a claim about state-of-the-art image recognition or a
+significant improvement.
+
+The final full execution on **4 December 2026** completed all **67 code cells**
+across the four notebooks (**8 / 23 / 15 / 21**). The selected image configuration
+is unchanged: validation macro F1 **0.5498**, official-test macro F1
+**0.5196** (unrounded **0.5195547054390004**) and accuracy **0.5357** on
+**3,000** test images. The retained test log records **168 tests: 167 passed and
+1 Windows symlink test skipped**. These execution and test records are separate
+from the final HTML build.
+
+Notebook Markdown was reconciled with the saved CSVs after this execution.
+`results/reproducibility/editorial_update.json` records the exact before/after
+Markdown and README changes. The original `start_snapshot.json`, execution logs,
+code cells, saved outputs, result CSVs and fitted artifacts remain intact.
+Verify this separation without rerunning experiments:
+
+```powershell
+python results/reproducibility/verify_evidence.py
+```
+
+After the final book build, use the same checker with `--finalize` to write the
+final provenance, then with `--staged` after staging to verify the exact Git bytes.
+The checker retains the pre-run snapshot and verifies the declared editorial
+changes separately; it does not replace the snapshot with post-run sources.
+
+The byte-preserving Git policy retains CRLF where present. To check staged
+whitespace without treating a CRLF terminator as a trailing space, use:
+
+```powershell
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check
+```
 
 The corrected component study uses a separate **32x32 LAB, Min-Max [0,1],
 augmented** reference. Three contrasts remove normalization, LAB conversion, or

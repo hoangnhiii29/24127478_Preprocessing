@@ -1,8 +1,8 @@
 mandatory_tabular_group,status,reason
-"Mean/median/mode, KNN 3/5/10 and genuine MICE",complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
+"Mean/median/mode, KNN 3/5/10 and genuine MICE",complete,Repeated MCAR reconstruction and genuine MICE evidence are present.
 "IQR, Z-score, Isolation Forest grids, LOF grids, DBSCAN",complete_with_adjustment,"Original sklearn 10/20/50 fits remain separately audited. Valid alternatives: lof_kdistinct_10, lof_kdistinct_20, lof_kdistinct_50. k counts distinct OTHER vectors; inclusive boundary ties and original multiplicities; all passed 20 permutations. Detection rates, cross-method Jaccard and per-feature descriptive KS are present. The variant changes the neighborhood definition; it is not the original sklearn fit."
-Required scaler families,complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
-Per-attribute scaling violins across six representations,complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
-Five categorical encodings with full-design VIF,complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
-Statistical/model selectors with five-fold F1 and numerical RFECV,complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
-"PCA, t-SNE and conditional large-dataset UMAP",complete,Retained non-LOF experiment evidence; not rerun by the focused LOF refresh.
+Required scaler families,complete,Required scaler comparisons are present.
+Per-attribute scaling violins across six representations,complete,All nine declared diagnostic attributes have six-representation violin comparisons.
+Five categorical encodings with full-design VIF,complete,Five encoding comparisons and full-design VIF evidence are present.
+Statistical/model selectors with five-fold F1 and numerical RFECV,complete,Required selectors and five-fold F1 comparisons are present.
+"PCA, t-SNE and conditional large-dataset UMAP",complete,All three training-only visualization methods are present.

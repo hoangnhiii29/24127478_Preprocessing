@@ -1,0 +1,118 @@
+{
+  "scope": "LOF diagnostics, removal and coverage from a full notebook execution",
+  "execution_mode": "full_notebook",
+  "seed": 42,
+  "training_rows": 25110,
+  "validation_rows": 22046,
+  "sample_rows": 4000,
+  "executed_cell_ids": [
+    "4fadec2e",
+    "7d77587c",
+    "1e93ad25"
+  ],
+  "coverage_full_cell_executed": true,
+  "official_test_evaluations": 0,
+  "changes_final_selection": false,
+  "test_count_scope": "LOF subsection only; excludes the core final test and resampling supplement",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "statsmodels": "0.15.0",
+    "missingno": "0.5.2",
+    "kagglehub": "1.0.3",
+    "Pillow": "13.0.0"
+  },
+  "settings": {
+    "sample_rows": 4000,
+    "training_input_rows": 25110,
+    "features": [
+      "lead_time",
+      "stays_in_weekend_nights",
+      "stays_in_week_nights",
+      "adults",
+      "children",
+      "babies",
+      "previous_cancellations",
+      "previous_bookings_not_canceled"
+    ],
+    "seed": 42,
+    "distance_preprocessing": "Median imputation then StandardScaler fitted on this training-only sample",
+    "dbscan_eps": 0.6500342453149119,
+    "dbscan_min_samples": 10,
+    "dbscan_eps_rule": "90th percentile of training sample ten-neighbour distance",
+    "lof_contamination": 0.05,
+    "lof_adaptive_neighbors": [
+      53,
+      106
+    ],
+    "lof_order_seeds": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+    ],
+    "lof_order_score_tolerance": {
+      "rtol": 1e-08,
+      "atol": 1e-10
+    },
+    "lof_distance_tie_tolerance": {
+      "rtol": 1e-10,
+      "atol": 1e-12
+    },
+    "lof_distinct_interpretation": "k=10/20/50 counts OTHER distinct vectors; all distance-boundary ties included. Density and LOF averages retain original multiplicity, subtracting the query booking once. Explicit k-distinct variant, not sklearn fixed-k row LOF. Positive reachability denominators required; math.fsum stabilizes reductions without perturbing data.",
+    "lof_threshold_policy": "Fifth percentile after mapping scores to original rows; strict inequality preserves ties; actual removal may differ from 5%.",
+    "lof_comparison_policy": "Warnings, nonfinite scores, or row-order sensitivity exclude a fit from primary Jaccard, KS and removal evaluation; all fits remain in the diagnostic audit.",
+    "lof_unique_interpretation": "Same fitted preprocessing; unique-vector density deliberately changes frequency weighting. A sensitivity analysis, not proof that duplicates are erroneous.",
+    "ks_interpretation": "Subset-versus-full comparisons are dependent; p-values and Holm adjustment are nominal exploratory descriptions, not calibrated evidence of data quality."
+  },
+  "sha256": {
+    "src/preprocessing_core.py": "daf3e1705af3f5ae261165f1e5d7a629b720f2b60da71164efc23851b4136439",
+    "src/preprocessing_diagnostics.py": "4de8ac4ee70f141d6f11e340c662f9a1bf8cad38bd8acb54224ea8436e4d13e8",
+    "src/preprocessing_workflow.py": "dd3ea94ff4572723ba9cd12790fc241f89e48b0af0374e222a6e3f14643373d1",
+    "src/duplicate_aware_lof.py": "522e5188fed3b249cfa10a653f3f05af7f5bcb16ee3ac431084e69a032724f0d",
+    "scripts/notebook_runtime.py": "dce311212b2886129f1c88771477470fed1b3914de36772351401238aed460e7",
+    "requirements.txt": "a4443c6de88e0ebc412bcfd728a1624160e1f102edfd12d62ac8611266d0ce6a",
+    "data/raw/hotel_bookings.csv": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "book/01_EDA_tabular.ipynb": "1a6532d07efa9d30b5a1dda1d169e4baebf26662c949cd9c6d356edb5cc0e718",
+    "results/tabular/lof_audit.csv": "f728e75c6d7ae6534540f47963869ae2b8817a3b056f502be235232608606ff3",
+    "results/tabular/lof_duplicate_audit.csv": "720c625315a80b0f98748ef4ec51b24eb143c04e8f8bd4e0fd6a7947a084e1f4",
+    "results/tabular/lof_duplicate_groups.csv": "8219ee8c6c4460a9c099abc4014c801994757e21f67cb5a693fafd30e4d0c743",
+    "results/tabular/lof_duplicate_membership.csv": "2efd8524a1874abf6abfea0e5392298cf187cc243bdb0f3d6c827de2497a2cf2",
+    "results/tabular/lof_order_stability.csv": "fe368d6d08907c8f02d6e38e792643e906f78e3ba7b994fc143439ed7e88f0ba",
+    "results/tabular/lof_scores.csv": "d1e9cc4b3af665f785cb8f0aef2306eaf4d9c98f3d565de2b14e81987d0ff1a5",
+    "results/tabular/lof_sensitivity_pairs.csv": "b26152676cc7e2912b78f7aba9a54333f5502618aef88169d1f162a6dac766a0",
+    "results/tabular/lof_tie_audit.csv": "ec3cea5a75eb93678d42a90b06829462eaa37700b58810173d4b151c81c0b17c",
+    "results/tabular/lof_tie_per_row.csv": "10f4ec060b1b3758ecf9dace2227c47b100db915729a640b0b578e5f65f157c0",
+    "results/tabular/mandatory_coverage.csv": "12b58ee581289b787a35ec64c5d7e176167174f74d15d38441f729164b554d70",
+    "results/tabular/outlier_counts.csv": "0c9c0916fab174d0fddc46bb8fd788312638f1d757ac04d5b324cba1cdd7c547",
+    "results/tabular/outlier_iqr_audit.csv": "88c55f16ab9aaf557d43e8ae08f901325b2906d576de61a03db0f8a0b1c749cc",
+    "results/tabular/outlier_jaccard.csv": "97cbdc5f0e153c29f7f6f72d0e2b602edec92c5d1e276bea2e0f7fa24c0d1792",
+    "results/tabular/outlier_ks_all.csv": "0ffd5cc3d29adafebd3818988564fb7e4b03125cd72d085458059917a42605ef",
+    "results/tabular/outlier_removal_predictive.csv": "c0ee4412f42a966a70a84fcd7973da2e986a9e636932f7b5e20835d7d0ff4abb"
+  },
+  "cell_source_sha256": {
+    "4fadec2e": "5bb301c035cb0e4efb54cd2a673e63d75c303943a01b6d33afbae1247f8eefd7",
+    "7d77587c": "1040772d5155ad147b009a6ebcec260fb107fc3aaca8e1647beb9b9db8c6dbe9",
+    "1e93ad25": "18fd3c5e32d40b921026686f77395725b8f8b2c4b6eb7fce9fe098914d6cd591"
+  }
+}

@@ -29,3 +29,4 @@ data/processed/
 !/results/tabular/*.csv
 !/results/tabular/run_manifest.json
 !/results/tabular/resampling_manifest.json
+!/results/tabular/lof_sensitivity_provenance.json

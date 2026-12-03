@@ -90,21 +90,15 @@
         "normalization": "raw",
         "augment": true
       },
-      "without_color": {
-        "size": 32,
-        "color_space": "RGB",
-        "normalization": "raw",
-        "augment": true
-      },
-      "without_augmentation": {
-        "size": 32,
-        "color_space": "LAB",
-        "normalization": "raw",
-        "augment": false
-      },
       "size_reference_32": {
         "size": 32,
         "color_space": "LAB",
+        "normalization": "raw",
+        "augment": true
+      },
+      "without_color": {
+        "size": 32,
+        "color_space": "RGB",
         "normalization": "raw",
         "augment": true
       },
@@ -113,6 +107,12 @@
         "color_space": "LAB",
         "normalization": "raw",
         "augment": true
+      },
+      "without_augmentation": {
+        "size": 32,
+        "color_space": "LAB",
+        "normalization": "raw",
+        "augment": false
       }
     },
     "validation": "Fixed first StratifiedGroupKFold(5) fold; candidate-scene connected groups",
@@ -161,22 +161,6 @@
           1.2
         ]
       }
-    },
-    "uncertainty_audit": {
-      "source_manifest_sha256_before_audit": "94cd2313059829f0a672ab41eabc29160517a2dcadda7e4210e22d5b31e487e7",
-      "seed": 42,
-      "n_bootstrap": 2000,
-      "first_fold_model_policy": "Fresh refits, as on the other four folds. The report compares their scores with the retained core tables and discloses any discrepancy; bootstrap intervals use the actual paired predictions of these audit models, not reconstructed older-model predictions.",
-      "training_validation": "All five StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) folds of retained training originals; fixed baseline RGB/Min-Max[0,1], LAB/Min-Max[0,1], and RGB/Min-Max[0,1] with augmentation; common train-only unwhitened PCA50 and fixed Logistic Regression.",
-      "paired_bootstrap": "Original first validation fold only; paired resampling of whole scene groups, shared draws across the fixed candidates; fixed-class macro-F1 candidate-minus-baseline differences, two-sided 95% percentile intervals, conditional on the fitted models.",
-      "interpretation": "Post-hoc descriptive audit. Five-fold variability covers these overlapping-training fits and evaluation partitions; folds are not independent replications. Bootstrap intervals are marginal, without selection/multiplicity adjustment or calibrated significance guarantees, and omit fitting uncertainty. This audit does not select a new configuration or use the official test for selection.",
-      "result_files": [
-        "validation_bootstrap.csv",
-        "validation_stability_folds.csv",
-        "validation_stability_paired.csv",
-        "validation_stability_predictions.csv",
-        "validation_stability_summary.csv"
-      ]
     },
     "ablation": {
       "reference": {
@@ -233,8 +217,23 @@
       "delta": "Candidate minus full_reference macro F1; positive favors the modified candidate.",
       "identical_resets": "not_applicable with missing scores/delta in combined_ablation_summary.csv; never treated as zero effects.",
       "resize": "32/64/128 resolution sensitivity in a common LAB/Min-Max/augmented context; resizing remains enabled.",
-      "selection": "Separate fixed-reference post-selection study; does not reselect the final configuration or use the official test.",
-      "source_manifest_sha256_before_correction": "b75b96eaad04cd88c02dadcbe4cf8b14b8a9cdd3fb74deaabf6329356935ff34"
+      "selection": "Separate fixed-reference post-selection study; does not reselect the final configuration or use the official test."
+    },
+    "uncertainty_audit": {
+      "source_manifest_sha256_before_audit": "56eb078b5eb53c9b2dab66e3fafe2ea2e1cd056b3eae5e8e61fc3a729d4d65c4",
+      "seed": 42,
+      "n_bootstrap": 2000,
+      "first_fold_model_policy": "Fresh refits, as on the other four folds. The report compares their scores with the retained core tables and discloses any discrepancy; bootstrap intervals use the actual paired predictions of these audit models, not reconstructed older-model predictions.",
+      "training_validation": "All five StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) folds of retained training originals; fixed baseline RGB/Min-Max[0,1], LAB/Min-Max[0,1], and RGB/Min-Max[0,1] with augmentation; common train-only unwhitened PCA50 and fixed Logistic Regression.",
+      "paired_bootstrap": "Original first validation fold only; paired resampling of whole scene groups, shared draws across the fixed candidates; fixed-class macro-F1 candidate-minus-baseline differences, two-sided 95% percentile intervals, conditional on the fitted models.",
+      "interpretation": "Post-hoc descriptive audit. Five-fold variability covers these overlapping-training fits and evaluation partitions; folds are not independent replications. Bootstrap intervals are marginal, without selection/multiplicity adjustment or calibrated significance guarantees, and omit fitting uncertainty. This audit does not select a new configuration or use the official test for selection.",
+      "result_files": [
+        "validation_bootstrap.csv",
+        "validation_stability_folds.csv",
+        "validation_stability_paired.csv",
+        "validation_stability_predictions.csv",
+        "validation_stability_summary.csv"
+      ]
     }
   },
   "dataset_handle": "puneet6060/intel-image-classification/versions/2",
@@ -250,17 +249,18 @@
     "matplotlib": "3.11.2"
   },
   "helper_sha256": {
+    "image_ablation.py": "d43634cbd9e32262ab55fdeab36aeee46cba6289ac6fa88d24a45be5e3b7fc5d",
     "image_dataset.py": "1f77a3e3e7cf9df5793fbf9f161b7aa5b015f5f31730f20e483b8d2b7b5e52a8",
     "image_duplicates.py": "acce92f3b34ecf0c194439f758593c1ca06b359d0c6e8887d138c0e31dc5bfba",
     "image_inspection.py": "7eea822435d32c6c1f2f38e3a862ecdbcff7a49fee215f4a0910178e8d8e06f6",
+    "image_pca_embedding.py": "ef7a1976c92af41998cd9852db0160de62a190abcaba5c73bb0f9c2719b47717",
     "image_preprocessing_diagnostics.py": "9d4e1d87148af75a9245fe5f374dac74151c2a9205c7c97a3edc941dd38145f2",
     "image_preprocessing_reporting.py": "51191e1d4f42d12050d2712e56389d8198e52012c31155a7bc3df5b7fdfec793",
     "image_preprocessing_workflow.py": "e1d46f67c802ce9d8519c427afefaca4c827160ca97c16e63364c9ff3ae0c1cb",
     "image_statistics.py": "7e2c0224c071155cce1757db23d7bcab75709cfb8f676babed09cee1551c7d38",
     "image_transforms.py": "9dcbc1481a46eec63ff9c0dabb38bc2947525f727af49667a3fc3cab9f216487",
     "image_uncertainty.py": "5445f7a99139360ac20fed89aff19ba2694872693a8ba411a9365606c9def080",
-    "image_validation_audit.py": "a670f84dccab3e597d9a981128743358706722fd0a0341a11ee05d79672c7585",
-    "image_ablation.py": "d43634cbd9e32262ab55fdeab36aeee46cba6289ac6fa88d24a45be5e3b7fc5d"
+    "image_validation_audit.py": "a670f84dccab3e597d9a981128743358706722fd0a0341a11ee05d79672c7585"
   },
   "result_sha256": {
     "split_membership.csv": "07e953facea8236cdce924dfc35e619e78a5093378f9a100135e57712c3def27",
@@ -270,38 +270,38 @@
     "resize_per_image.csv": "b5b1cb961fc63364856806217ea3b14b54e6e1a1c33088946202d00f410c91e0",
     "resize_summary.csv": "64c0dfff167d0ac9a742a80f3e712decf15da54f653036bdc6c7b8f1990048c5",
     "resize_by_class.csv": "1a0f03d11693977d193b36810264aa97d42910288f2c920c67d5d2412c7ca94a",
-    "color_pca_variance.csv": "128e3485b87d4d0e9201e9008d8e7d1d5bb659970bdc899ae465b920f048dac4",
+    "color_pca_variance.csv": "58a7bed591b4b33e2dc0a3cca57718301c542225a0e3a09a09e720f9432a9753",
     "normalization_statistics.csv": "50200b38ab1e63836c7bffcebc809f45c5c0b4741c11f15a607a23ad194b0740",
     "normalization_ks.csv": "e76e10d7e98fa0938ad3c69158d51ea10f788e7b1d0aed7cc0e36ca77761d153",
     "augmentation_parameters.csv": "f555d296ee3c3692018fe8f1a7a9f39d88fafdfd71779efd2f3b8bac27c04cc9",
     "augmentation_intensity.csv": "24cce7696f59b42a72e0673accf00235ed4c35e21be82cf41666bf849484ce77",
     "augmentation_intensity_summary.csv": "82864d4f767fc11fb7789b6fad480e50273436252218f8ab47ffd716762a402a",
-    "augmentation_embedding.csv": "5ad727bf1464c4ac9dfa97ca7e1aa22754c69ac10371554ce549e449eb7907f3",
-    "experiment_metrics.csv": "5bf9f311facba5343b714938d3ef955a5ee3c488d44006dbc7811a1809a1ce53",
-    "validation_per_class.csv": "9e04da263b85208a12d3c87363bc6a84d39a1609dad42040934a440ff507f560",
-    "ablation_summary.csv": "3bec44ffd987b24e0e233e357f35d864eb303721d4a2f7f2b5e0a435f1cb6a77",
-    "final_decisions.csv": "e3a814eab289026da598577ac3d3fb645580dae023405998e05228c9d660834d",
-    "final_test_metrics.csv": "3f0c6cf0f59a6289d89e12f830dd57d50f176e4427d6f46e565f83d5792ff3a9",
-    "final_test_per_class.csv": "d98d8c58efc11b6a5a076ff9d38d43c22a8ff0d8629ef9d198702b4a231514c2",
-    "final_test_confusion.csv": "26e3d756db2f26607d2442b1edbcb551fc5cd71e6f81371dcf454b599377bd70",
-    "final_test_predictions.csv": "2ec71eb4d40081d0c8b2331c8b1433fc3b1a4f4b7a40b080e29391245a40700c",
-    "pca_scree.csv": "29b26da13469bb89f7f00a7743b54dfa058c0ef0262e05bdd34b1eba271a453a",
-    "pca_thresholds.csv": "728ead318a51cc31cc1e24237c600448ab124604bd512891fccab8b4c30293c6",
-    "pca_all_source_projection.csv": "bee50f46d10ff263bdc195483a92803c2b79775c78f329421e2db25245d5653e",
-    "edge_per_image.csv": "bfb963e1cbce9ea86d54e7840e36ca44f57f04da92060cd8e732ff40dcc8476e",
-    "edge_summary.csv": "769a606a624b9d3621d852950d46777c818ffd07699dfe9f7fd5f6e650f0de1c",
-    "edge_anova.csv": "8802107031ab7885862c07e77562303a9678c64f32fca1b2c4fe2cc40d33fee9",
-    "mandatory_coverage.csv": "50c334870f30fe1805142f7d24f55e2de37a90e5983651e78089b9029484bd13",
-    "validation_bootstrap.csv": "7d160b7769beb299698d37b5e559b4ac26d4b7474991ee97f46f2c8fccbb5883",
-    "validation_stability_folds.csv": "b7e3f4e9dbf980b6315ef38e1699badd8dddb25fa33794d3ca3786b910d60d3c",
-    "validation_stability_paired.csv": "1d29d0562e0cd0afb001d6575d7cc069dd0cfe3e9da3050e5838cf1a126df16c",
-    "validation_stability_predictions.csv": "38212a41ef89a97efee637312c5933bce5913d3e7891cea3aa24b00af158f2ce",
-    "validation_stability_summary.csv": "916d8cebeab2f5a3e79169138c246199963ce3387d902d2bdc133d2f0e75cc22",
-    "ablation_folds.csv": "52349764cd1da0d2ff9f31651742f5aa23c13ec57ac4473f97f3fddbd6741eeb",
+    "augmentation_embedding.csv": "90e9a6009fd1eed24a8c48ce8f0445a2aa147b2c3f0df71836ef2a3e10fd7047",
+    "experiment_metrics.csv": "19324cf019bfe09411a3f4c88858f7e6fa58246a0cadcbb1cefa60e65c7f1d13",
+    "validation_per_class.csv": "65788726f87f39ebd2aabc0eca6618ea8d515b6af36e5fa5553fb79f83d1cb24",
+    "combined_ablation_summary.csv": "873f673dd26f04988c54a63a814918eb1256eb143e215a92a6886e897b70175f",
+    "ablation_summary.csv": "cb905a2a5983ed4f5e7068f8edffb8fce6bfed5cf72be478d44c98de3aa51ce0",
+    "ablation_folds.csv": "dd640d4fa0247f01b4810f8121a25e00d990b6b906d6841901f267812d02a62c",
     "ablation_predictions.csv": "156985416e877a686f6b26e3a8631ae0c9bf57fafa641d97569a87d28e59e1cd",
     "ablation_paired.csv": "a0975410db795dd619652bfea61ff500153a41a74a890a566cc6138f3a89ed6f",
     "ablation_stability_summary.csv": "8a0698798dcb6a66a37c3da35cabd09f590b5933875e1b7696ada304b72fe6ce",
     "ablation_bootstrap.csv": "06072b6c81e096ec9bd4038573bccd5240f2d904c0c31a2249cbcbe4e1ddd39b",
-    "combined_ablation_summary.csv": "452cad74528395fee7318e8e7db65d4eadbaeac16f7d1e303dd2e91210e02a48"
+    "final_decisions.csv": "e3a814eab289026da598577ac3d3fb645580dae023405998e05228c9d660834d",
+    "final_test_metrics.csv": "1fe1152a38a572a2878d8c0dec190d6fba40fa738fa2c51aacf33ae12a3cc62c",
+    "final_test_per_class.csv": "4b807cd667b1f2eb245bfa9bb2b2d630cd028ff59394ea50fefd06315cb5d7ef",
+    "final_test_confusion.csv": "e9fe51bcc2cc12ef8b767647f1d60a9bbd83732b3b4b218c8944f2e2db0a66e2",
+    "final_test_predictions.csv": "3550931831e009b241e1fe61de2246905ce7368bc24dcec55a52c088b32a64cb",
+    "pca_scree.csv": "3bec455a9eaddd749aed42238a053b3ba4ac8e43b41e57de937c2855ed16dbf2",
+    "pca_thresholds.csv": "728ead318a51cc31cc1e24237c600448ab124604bd512891fccab8b4c30293c6",
+    "pca_all_source_projection.csv": "bbd6e35fa5a924443cac6b4d9823b2466f6b8800a8fbee90c44449fcbeab8900",
+    "edge_per_image.csv": "bfb963e1cbce9ea86d54e7840e36ca44f57f04da92060cd8e732ff40dcc8476e",
+    "edge_summary.csv": "769a606a624b9d3621d852950d46777c818ffd07699dfe9f7fd5f6e650f0de1c",
+    "edge_anova.csv": "377c01a30191051928608754c9a6f1cb8d63ec57183eecc44635ad52754dd089",
+    "mandatory_coverage.csv": "50c334870f30fe1805142f7d24f55e2de37a90e5983651e78089b9029484bd13",
+    "validation_bootstrap.csv": "7d160b7769beb299698d37b5e559b4ac26d4b7474991ee97f46f2c8fccbb5883",
+    "validation_stability_folds.csv": "d9ac4b829fcd923515b87200f751551c0a1ab1f73382049bdd9f4e4992b598b8",
+    "validation_stability_paired.csv": "1d29d0562e0cd0afb001d6575d7cc069dd0cfe3e9da3050e5838cf1a126df16c",
+    "validation_stability_predictions.csv": "38212a41ef89a97efee637312c5933bce5913d3e7891cea3aa24b00af158f2ce",
+    "validation_stability_summary.csv": "916d8cebeab2f5a3e79169138c246199963ce3387d902d2bdc133d2f0e75cc22"
   }
 }
