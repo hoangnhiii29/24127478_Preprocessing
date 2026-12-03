@@ -77,6 +77,56 @@ def evaluate_outlier_removal(outliers, Xtrain, ytrain, Xvalidation, yvalidation)
     return pd.DataFrame(rows)
 
 
+def outlier_comparison_coverage(outliers):
+    """Report status/reason, requiring usable masks, cross-method Jaccard and KS.
+
+    A successful distinct-neighbor variant is qualified explicitly; merely
+    executing a failed sklearn configuration never counts as completed coverage.
+    """
+    summary = outliers["summary"].set_index("method")
+    required = ["iqr", "zscore", "iforest_0.01", "iforest_0.05", "iforest_0.1", "dbscan"]
+    adjusted, missing = [], []
+    for k in (10, 20, 50):
+        original, variant = f"lof_{k}", f"lof_kdistinct_{k}"
+        if original not in summary.index:
+            missing.append(f"original {original} was not executed")
+        if original in summary.index and bool(summary.loc[original, "eligible_for_comparison"]):
+            required.append(original)
+        elif variant in summary.index and bool(summary.loc[variant, "eligible_for_comparison"]):
+            required.append(variant)
+            adjusted.append(variant)
+        else:
+            missing.append(f"no valid original or k-distinct LOF for k={k}")
+    jaccard = outliers["jaccard"]
+    ks = outliers["ks"]
+    features = set(outliers["sample"].columns)
+    for method in required:
+        if method not in summary.index or not bool(summary.loc[method, "eligible_for_comparison"]):
+            missing.append(f"{method}: no valid detection result")
+            continue
+        if method not in jaccard.index or method not in jaccard.columns:
+            missing.append(f"{method}: missing Jaccard comparisons")
+        else:
+            peers = [name for name in required if name in jaccard.columns]
+            if len(peers) != len(required) or not np.isfinite(jaccard.loc[method, peers].to_numpy()).all():
+                missing.append(f"{method}: incomplete cross-method Jaccard")
+        method_ks = ks.loc[ks.method.eq(method)]
+        if (set(method_ks.feature) != features or method_ks.feature.duplicated().any()
+                or not np.isfinite(method_ks.ks_d).all() or not np.isfinite(method_ks.nominal_p).all()):
+            missing.append(f"{method}: missing or nonfinite per-feature KS")
+    if missing:
+        return {"status": "incomplete", "reason": "; ".join(missing)}
+    if adjusted:
+        return {"status": "complete_with_adjustment", "reason":
+                "Original sklearn 10/20/50 fits remain separately audited. Valid alternatives: "
+                + ", ".join(adjusted) + ". k counts distinct OTHER vectors; inclusive boundary ties "
+                "and original multiplicities; all passed 20 permutations. Detection rates, "
+                "cross-method Jaccard and per-feature descriptive KS are present. "
+                "The variant changes the neighborhood definition; it is not the original sklearn fit."}
+    return {"status": "complete", "reason":
+            "Required original grids have valid detection rates, cross-method Jaccard and per-feature KS."}
+
+
 def cross_validate_pipeline(estimator, X, y, meta, folds):
     """Clone a complete estimator for each purged, date-grouped training fold."""
     rows = []

@@ -28,3 +28,4 @@ data/processed/
 /results/tabular/*
 !/results/tabular/*.csv
 !/results/tabular/run_manifest.json
+!/results/tabular/resampling_manifest.json

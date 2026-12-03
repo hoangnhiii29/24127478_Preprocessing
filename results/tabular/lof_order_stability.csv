@@ -1,17 +1,221 @@
-method,order_seed,finite_scores,scores_close,changed_labels,max_absolute_score_change,warnings
-lof_10,43,True,False,20,45347997.35804279,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_10,44,True,False,20,45347997.35804279,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_20,43,True,False,0,16438649.04664278,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_20,44,True,False,0,6613249.620964706,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_50,43,True,False,0,2491435561.554901,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_50,44,True,False,0,2491435520.4039154,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
-lof_full_53,43,True,False,1,40.46032411000476,
-lof_full_53,44,True,False,1,22.490033117811777,
-lof_full_106,43,True,False,4,0.18632747190491905,
-lof_full_106,44,True,False,1,0.09270111258640412,
-lof_unique_10,43,True,False,2,0.3599999439198509,
-lof_unique_10,44,True,False,0,0.3599999439198509,
-lof_unique_20,43,True,False,0,0.15203596210416648,
-lof_unique_20,44,True,False,0,0.05497603219200098,
-lof_unique_50,43,True,False,0,0.03006234480313985,
-lof_unique_50,44,True,False,0,0.22611442028830453,
+method,order_seed,finite_scores,scores_close,changed_labels,max_absolute_score_change,boundary_tie_rows,boundary_changed_labels,nonboundary_changed_labels,boundary_max_score_change,nonboundary_max_score_change,warnings
+lof_10,43,True,False,20,45347997.35804279,2452,11,9,45347997.35804279,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,44,True,False,20,45347997.35804279,2452,12,8,45347997.35804279,0.9811325962820927,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,45,True,False,20,76335795.54315159,2452,11,9,76335795.54315159,0.3104849987142462,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,46,True,False,20,45347997.36731696,2452,11,9,45347997.36731696,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,47,True,False,20,45347997.35804279,2452,11,9,45347997.35804279,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,48,True,False,20,76335795.54315159,2452,11,9,76335795.54315159,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,49,True,False,20,76335795.54315159,2452,11,9,76335795.54315159,0.5704259279481203,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,50,True,False,20,45347997.36731696,2452,11,9,45347997.36731696,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,51,True,False,20,45347997.35804279,2452,11,9,45347997.35804279,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,52,True,False,20,45347997.36731696,2452,11,9,45347997.36731696,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,53,True,False,20,45347997.36731696,2452,11,9,45347997.36731696,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,54,True,False,20,45347997.35804279,2452,11,9,45347997.35804279,0.5704259279481203,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,55,True,False,0,45347997.36731696,2452,0,0,45347997.36731696,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,56,True,False,20,45347997.35804279,2452,11,9,45347997.35804279,0.5704259279481203,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,57,True,False,20,45347997.35804279,2452,12,8,45347997.35804279,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,58,True,False,20,76335795.54315159,2452,11,9,76335795.54315159,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,59,True,False,20,76335795.54315159,2452,12,8,76335795.54315159,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,60,True,False,20,45347997.35804279,2452,12,8,45347997.35804279,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,61,True,False,0,45347997.36731696,2452,0,0,45347997.36731696,0.7912359646648248,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,62,True,False,20,45347997.36731696,2452,11,9,45347997.36731696,0.6540599560916291,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,43,True,False,0,16438649.04664278,2302,0,0,16438649.04664278,0.04526847258497302,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,44,True,False,0,6613249.620964706,2302,0,0,6613249.620964706,0.04526847258497302,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,45,True,False,0,16438649.04664278,2302,0,0,16438649.04664278,0.03358058568565636,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,46,True,False,0,566849.9895542413,2302,0,0,566849.9895542413,0.02818584888078246,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,47,True,False,0,6613249.61360538,2302,0,0,6613249.61360538,0.0733452586005443,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,48,True,False,5,6613249.61360538,2302,3,2,6613249.61360538,0.013372259951722754,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,49,True,False,5,12092799.2958197,2302,3,2,12092799.2958197,0.03846153803508123,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,50,True,False,5,6613249.61360541,2302,3,2,6613249.61360541,0.02818584888078246,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,51,True,False,0,6613249.61360538,2302,0,0,6613249.61360538,0.0733452586005443,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,52,True,False,0,6613249.620964706,2302,0,0,6613249.620964706,0.03358058568565636,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,53,True,False,0,2.081741192847044,2302,0,0,2.081741192847044,0.03846153803508123,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,54,True,False,5,6613249.61360538,2302,3,2,6613249.61360538,0.02818584888078246,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,55,True,False,0,12092799.310592413,2302,0,0,12092799.310592413,0.06306956944624531,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,56,True,False,0,6613249.61360538,2302,0,0,6613249.61360538,0.03638758063465852,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,57,True,False,0,12092799.29581967,2302,0,0,12092799.29581967,0.06860917452493931,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,58,True,False,0,6613249.6217006445,2302,0,0,6613249.6217006445,0.04526847258497302,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,59,True,False,5,6613249.61360538,2302,3,2,6613249.61360538,0.06846430625111921,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,60,True,False,0,12092799.310592413,2302,0,0,12092799.310592413,0.057578793594458944,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,61,True,False,0,12092799.3028543,2302,0,0,12092799.3028543,0.034126412913485726,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,62,True,False,0,3778999.7841135357,2302,0,0,3778999.7841135357,0.04000166734570021,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,43,True,False,0,2491435561.554901,2589,0,0,2491435561.554901,2.228979306241939,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,44,True,False,0,2491435520.4039154,2589,0,0,2491435520.4039154,0.7616230674407021,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,45,True,False,0,296135467.9226017,2589,0,0,296135467.9226017,1.5806082796748768,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,46,True,False,0,342429254.7718282,2589,0,0,342429254.7718282,0.13986199947304812,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,47,True,False,0,2491435520.4039154,2589,0,0,2491435520.4039154,0.8385782357295071,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,48,True,False,0,2491435520.4039154,2589,0,0,2491435520.4039154,0.8228523831340908,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,49,True,False,0,2491435520.4039154,2589,0,0,2491435520.4039154,0.8385782357295071,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,50,True,False,0,2491435530.570671,2589,0,0,2491435530.570671,0.021121945830973488,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,51,True,False,0,296135462.98902273,2589,0,0,296135462.98902273,1.5114160931824046,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,52,True,False,0,2491435510.613701,2589,0,0,2491435510.613701,1.3258272596425371,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,53,True,False,0,2491435541.1361275,2589,0,0,2491435541.1361275,0.5170626866514354,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,54,True,False,0,103448522.50816989,2589,0,0,103448522.50816989,1.3715540937093493,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,55,True,False,0,296135461.8676605,2589,0,0,296135461.8676605,2.222693950933703,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,56,True,False,0,2491435510.613701,2589,0,0,2491435510.613701,1.708169354012668,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,57,True,False,0,342429254.6599455,2589,0,0,342429254.6599455,0.06465424315354795,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,58,True,False,0,2491435550.527645,2589,0,0,2491435550.527645,1.3715540937093493,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,59,True,False,0,2491435550.527645,2589,0,0,2491435550.527645,1.3715540937093493,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,60,True,False,0,2491435530.570671,2589,0,0,2491435530.570671,0.139861999473041,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,61,True,False,0,2491435520.4039154,2589,0,0,2491435520.4039154,0.9077704222219793,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,62,True,False,0,2491435510.613701,2589,0,0,2491435510.613701,1.5743229243666406,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_full_53,43,True,False,1,40.46032411000476,2395,1,0,40.46032411000476,0.027582102860172597,
+lof_full_53,44,True,False,1,22.490033117811777,2395,1,0,22.490033117811777,0.1268850404176476,
+lof_full_53,45,True,False,1,18.220027858070466,2395,1,0,18.220027858070466,0.051512801079319104,
+lof_full_53,46,True,False,1,14.107556827038707,2395,1,0,14.107556827038707,0.06864220492509254,
+lof_full_53,47,True,False,1,31.98428784560963,2395,1,0,31.98428784560963,0.033878249529548654,
+lof_full_53,48,True,False,1,17.876731018571036,2395,1,0,17.876731018571036,0.08629548592244163,
+lof_full_53,49,True,False,1,22.490033117811777,2395,1,0,22.490033117811777,0.03225100562890182,
+lof_full_53,50,True,False,0,2.014455985160218,2395,0,0,2.014455985160218,0.08629548592244873,
+lof_full_53,51,True,False,2,17.518979575409844,2395,1,1,17.518979575409844,0.08629548592244873,
+lof_full_53,52,True,False,0,18.220027858070466,2395,0,0,18.220027858070466,0.027179537159346623,
+lof_full_53,53,True,False,0,1.7966875221759224,2395,0,0,1.7966875221759224,0.03733258154327679,
+lof_full_53,54,True,False,1,17.876731018570922,2395,1,0,17.876731018570922,0.051512801079319104,
+lof_full_53,55,True,False,2,26.352767282965942,2395,1,1,26.352767282965942,0.03302596652627443,
+lof_full_53,56,True,False,1,17.876731018571036,2395,1,0,17.876731018571036,0.150815738636787,
+lof_full_53,57,True,False,1,5.0095776499431395,2395,1,0,5.0095776499431395,0.06194349255488696,
+lof_full_53,58,True,False,1,17.876731018570922,2395,1,0,17.876731018570922,0.051512801079319104,
+lof_full_53,59,True,False,1,17.518979575409844,2395,1,0,17.518979575409844,0.08629548592244873,
+lof_full_53,60,True,False,1,17.518979575409844,2395,1,0,17.518979575409844,0.07537223933832848,
+lof_full_53,61,True,False,1,9.441276016594884,2395,1,0,9.441276016594884,0.06864220492509077,
+lof_full_53,62,True,False,1,5.0095776499431395,2395,1,0,5.0095776499431395,0.024098200369906397,
+lof_full_106,43,True,False,4,0.18632747190491905,2459,3,1,0.18632747190491905,0.0413363178820525,
+lof_full_106,44,True,False,1,0.09270111258640412,2459,1,0,0.09270111258640412,0.0044109866419113075,
+lof_full_106,45,True,False,4,0.09413325049932375,2459,3,1,0.09413325049932375,0.02525333097469229,
+lof_full_106,46,True,False,4,0.09431325000558388,2459,3,1,0.09431325000558388,0.0413363178820525,
+lof_full_106,47,True,False,4,0.18632747190491905,2459,3,1,0.18632747190491905,0.029664317616603597,
+lof_full_106,48,True,False,1,0.09717908104553885,2459,1,0,0.09717908104553885,0.013581330709246942,
+lof_full_106,49,True,False,1,0.056857175426130446,2459,1,0,0.056857175426130446,0.011672000265441795,
+lof_full_106,50,True,False,1,0.092697448191295,2459,1,0,0.092697448191295,0.007879101541520939,
+lof_full_106,51,True,False,1,0.18632747190491905,2459,1,0,0.18632747190491905,0.013581330709250494,
+lof_full_106,52,True,False,1,0.09303782366396796,2459,1,0,0.09303782366396796,0.016082986907356656,
+lof_full_106,53,True,False,4,0.09476954975976781,2459,3,1,0.09476954975976781,0.0413363178820525,
+lof_full_106,54,True,False,4,0.18632747190491905,2459,3,1,0.18632747190491905,0.0413363178820525,
+lof_full_106,55,True,False,1,0.18632747190491905,2459,1,0,0.18632747190491905,0.011672000265445348,
+lof_full_106,56,True,False,4,0.18632747190491905,2459,3,1,0.18632747190491905,0.01608298690736021,
+lof_full_106,57,True,False,1,0.09193271499983524,2459,1,0,0.09193271499983524,0.0018409101939256267,
+lof_full_106,58,True,False,1,0.09067089476439882,2459,1,0,0.09067089476439882,0.011672000265445348,
+lof_full_106,59,True,False,1,0.09192921150058808,2459,1,0,0.09192921150058808,0.0075919866307483375,
+lof_full_106,60,True,False,1,0.09159233952715873,2459,1,0,0.09159233952715873,0.011672000265438243,
+lof_full_106,61,True,False,4,0.18632747190491905,2459,3,1,0.18632747190491905,0.02966431761660715,
+lof_full_106,62,True,False,1,0.09717908104553885,2459,1,0,0.09717908104553885,0.02525333097469229,
+lof_unique_10,43,True,False,2,0.3599999439198509,470,2,0,0.3599999439198509,0.013643119387978242,
+lof_unique_10,44,True,False,0,0.3599999439198509,470,0,0,0.3599999439198509,0.03678113493460078,
+lof_unique_10,45,True,False,1,0.3518246179800051,470,1,0,0.3518246179800051,0.0169268061132386,
+lof_unique_10,46,True,False,1,0.2303643667895101,470,1,0,0.2303643667895101,0.02558077294840566,
+lof_unique_10,47,True,False,3,0.7788079406949033,470,3,0,0.7788079406949033,0.02558077294840566,
+lof_unique_10,48,True,False,0,0.3518246179800051,470,0,0,0.3518246179800051,0.03678113493460078,
+lof_unique_10,49,True,False,1,0.7788079406949033,470,1,0,0.7788079406949033,0.03678113493460078,
+lof_unique_10,50,True,False,2,0.3518246179800051,470,2,0,0.3518246179800051,0.03678113493460078,
+lof_unique_10,51,True,False,0,0.3600010304613597,470,0,0,0.3600010304613597,0.03678113493460078,
+lof_unique_10,52,True,False,3,0.7788079406949033,470,3,0,0.7788079406949033,0.02558077294840566,
+lof_unique_10,53,True,False,2,0.7788079406949033,470,2,0,0.7788079406949033,0.02558077294840566,
+lof_unique_10,54,True,False,3,0.7788079406949033,470,3,0,0.7788079406949033,0.03678113493460078,
+lof_unique_10,55,True,False,1,0.7788079406949033,470,1,0,0.7788079406949033,0.01677811946630925,
+lof_unique_10,56,True,False,1,0.17673896364427466,470,1,0,0.17673896364427466,0.03678113493460078,
+lof_unique_10,57,True,False,2,0.7788079406949033,470,2,0,0.7788079406949033,0.02558077294840566,
+lof_unique_10,58,True,False,2,0.7788079406949033,470,2,0,0.7788079406949033,0.03678113493460078,
+lof_unique_10,59,True,False,1,0.3599999439198509,470,1,0,0.3599999439198509,0.02558077294840566,
+lof_unique_10,60,True,False,1,0.7788079406949033,470,1,0,0.7788079406949033,0.03678113493460078,
+lof_unique_10,61,True,False,1,0.7788079406949033,470,1,0,0.7788079406949033,0.03678113493460078,
+lof_unique_10,62,True,False,2,0.7788079406949033,470,2,0,0.7788079406949033,0.01677811946630925,
+lof_unique_20,43,True,False,0,0.15203596210416648,463,0,0,0.15203596210416648,0.009174532167736338,
+lof_unique_20,44,True,False,0,0.05497603219200098,463,0,0,0.05497603219200098,0.009174532167736338,
+lof_unique_20,45,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.008771598726526886,
+lof_unique_20,46,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.010070235539934469,
+lof_unique_20,47,True,False,0,0.08710786370337242,463,0,0,0.08710786370337242,0.010070235539934469,
+lof_unique_20,48,True,False,2,0.14891339026773487,463,1,1,0.14891339026773487,0.008624137247116082,
+lof_unique_20,49,True,False,2,0.14891339026773487,463,1,1,0.14891339026773487,0.005769981648572342,
+lof_unique_20,50,True,False,0,0.064955652041089,463,0,0,0.064955652041089,0.008771598726526886,
+lof_unique_20,51,True,False,2,0.14891339026773487,463,1,1,0.14891339026773487,0.007581959029562491,
+lof_unique_20,52,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.009174532167736338,
+lof_unique_20,53,True,False,0,0.08710786370337242,463,0,0,0.08710786370337242,0.009174532167736338,
+lof_unique_20,54,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.008771598726526886,
+lof_unique_20,55,True,False,0,0.15203596210416648,463,0,0,0.15203596210416648,0.008571678027872176,
+lof_unique_20,56,True,False,2,0.14891339026773487,463,1,1,0.14891339026773487,0.008946065989353436,
+lof_unique_20,57,True,False,0,0.08364042602513422,463,0,0,0.08364042602513422,0.010070235539934469,
+lof_unique_20,58,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.008946065989353436,
+lof_unique_20,59,True,False,0,0.08710786370337242,463,0,0,0.08710786370337242,0.008771598726526886,
+lof_unique_20,60,True,False,0,0.15203596210416648,463,0,0,0.15203596210416648,0.009174532167736338,
+lof_unique_20,61,True,False,2,0.15203596210416648,463,1,1,0.15203596210416648,0.006429066389949334,
+lof_unique_20,62,True,False,0,0.15203596210416648,463,0,0,0.15203596210416648,0.008946065989353436,
+lof_unique_50,43,True,False,0,0.03006234480313985,634,0,0,0.03006234480313985,0.021399096839546772,
+lof_unique_50,44,True,False,0,0.22611442028830453,634,0,0,0.22611442028830453,0.015270566365678917,
+lof_unique_50,45,True,False,0,0.2373862640959956,634,0,0,0.2373862640959956,0.01527056636568247,
+lof_unique_50,46,True,False,0,0.23738626409599917,634,0,0,0.23738626409599917,0.021399096839544995,
+lof_unique_50,47,True,False,0,0.22611442028830808,634,0,0,0.22611442028830808,0.021399096839544995,
+lof_unique_50,48,True,False,0,0.029894761863348496,634,0,0,0.029894761863348496,0.006128530473866078,
+lof_unique_50,49,True,False,0,0.2373862640959956,634,0,0,0.2373862640959956,0.013271774607666487,
+lof_unique_50,50,True,False,0,0.2373862640959956,634,0,0,0.2373862640959956,0.013717969000781594,
+lof_unique_50,51,True,False,0,0.22611442028830453,634,0,0,0.22611442028830453,0.021399096839544995,
+lof_unique_50,52,True,False,0,0.029453913136455068,634,0,0,0.029453913136455068,0.021399096839544995,
+lof_unique_50,53,True,False,0,0.22611442028830808,634,0,0,0.22611442028830808,0.014772946766543171,
+lof_unique_50,54,True,False,0,0.030452020256975576,634,0,0,0.030452020256975576,0.01380965831262948,
+lof_unique_50,55,True,False,0,0.028908709486308082,634,0,0,0.028908709486308082,0.01380965831262948,
+lof_unique_50,56,True,False,0,0.030445368286105445,634,0,0,0.030445368286105445,0.013717969000781594,
+lof_unique_50,57,True,False,0,0.029894761863348496,634,0,0,0.029894761863348496,0.010765281857648024,
+lof_unique_50,58,True,False,0,0.22611442028830808,634,0,0,0.22611442028830808,0.01371796900078337,
+lof_unique_50,59,True,False,0,0.22611442028830808,634,0,0,0.22611442028830808,0.006128530473866078,
+lof_unique_50,60,True,False,0,0.030452020256975576,634,0,0,0.030452020256975576,0.01380965831262948,
+lof_unique_50,61,True,False,0,0.22611442028830453,634,0,0,0.22611442028830453,0.014772946766543171,
+lof_unique_50,62,True,False,0,0.03000740130011792,634,0,0,0.03000740130011792,0.011920994283075359,
+lof_kdistinct_10,43,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,44,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,45,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,46,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,47,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,48,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,49,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,50,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,51,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,52,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,53,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,54,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,55,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,56,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,57,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,58,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,59,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,60,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,61,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_10,62,True,True,0,0.0,470,0,0,0.0,0.0,
+lof_kdistinct_20,43,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,44,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,45,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,46,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,47,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,48,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,49,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,50,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,51,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,52,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,53,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,54,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,55,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,56,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,57,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,58,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,59,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,60,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,61,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_20,62,True,True,0,0.0,463,0,0,0.0,0.0,
+lof_kdistinct_50,43,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,44,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,45,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,46,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,47,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,48,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,49,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,50,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,51,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,52,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,53,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,54,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,55,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,56,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,57,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,58,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,59,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,60,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,61,True,True,0,0.0,634,0,0,0.0,0.0,
+lof_kdistinct_50,62,True,True,0,0.0,634,0,0,0.0,0.0,

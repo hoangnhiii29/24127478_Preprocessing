@@ -1,0 +1,4 @@
+target_variance,reference_components,current_components,observations,input_features,max_spectrum_absolute_difference,max_pca2_projection_difference
+0.9,42,42,13947,768,1.6620750425966335e-07,8.457885741997018e-06
+0.95,87,87,13947,768,1.6620750425966335e-07,8.457885741997018e-06
+0.99,230,230,13947,768,1.6620750425966335e-07,8.457885741997018e-06

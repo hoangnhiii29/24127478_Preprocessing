@@ -42,7 +42,7 @@ repository root and references `book/intro.md` and notebooks under `book/`.
 
 Use **Python 3.13.9** and the pinned packages in [requirements.txt](requirements.txt).
 The direct third-party dependencies are limited to NumPy, pandas, Matplotlib,
-seaborn, scikit-learn, SciPy, statsmodels, missingno, Pillow, and the permitted
+seaborn, scikit-learn, imbalanced-learn, SciPy, statsmodels, missingno, Pillow, and the permitted
 Kaggle downloader `kagglehub`. Python standard-library modules are also used.
 UMAP is implemented locally; notebook execution, displays, persistence, and HTML
 building do not import additional third-party packages.
@@ -399,9 +399,12 @@ added diagnostic cells, rather than rerunning the original test evaluations.
 | --- | --- |
 | `src/preprocessing_core.py` | Feature schema, availability exclusions, dates, temporal splits, imputers, encoders, and sklearn pipelines. |
 | `src/preprocessing_diagnostics.py` | Repeated MCAR/MICE reconstruction, outlier comparisons, and scaling diagnostics. |
+| `src/duplicate_aware_lof.py` | Multiplicity-preserving k-distinct LOF, inclusive distance ties and neighborhood audits. |
 | `src/preprocessing_selection.py` | Fold-contained statistical/tree selection, nested numerical RFECV, PCA, t-SNE, and UMAP. |
 | `src/preprocessing_workflow.py` | Comparison loops, cross-validation, duplicate overlap, and VIF diagnostics. |
 | `src/tabular_stability.py` | Full-history, outcome-purged walk-forward comparison with fixed scaling/company controls. |
+| `src/tabular_resampling.py` | Train-only SMOTE/ADASYN/Random Under-sampling, fixed temporal audit and separate original-prevalence test comparisons. |
+| `scripts/run_tabular_resampling.py` | Execute only the advanced class-resampling supplement while preserving the original final artifact/results. |
 | `src/manual_umap.py` | Local UMAP implementation using only approved numerical libraries. |
 | `scripts/notebook_runtime.py` | Standard-library notebook execution and display capture, with Matplotlib for plots. |
 | `scripts/build_book.py` | Standard-library static book renderer, saved tables/plots, and native MathML. |
@@ -412,6 +415,8 @@ added diagnostic cells, rather than rerunning the original test evaluations.
 | `src/image_transforms.py` | Explicit color units, resize, training pixel normalization, deterministic augmentation. |
 | `src/image_preprocessing_workflow.py` | Verified EDA handoff, conservative scene split, cached experiments, and frozen final pipeline. |
 | `src/image_preprocessing_diagnostics.py` | SSIM/PSNR, KS, joint t-SNE, full PCA, and local-edge diagnostics. |
+| `src/image_pca_embedding.py` | PCA-linked training-only t-SNE using the same full-PCA basis, source IDs, diagnostics and separate provenance. |
+| `scripts/run_image_pca_embedding.py` | Execute only the PCA-linked image supplement and verify the retained full-PCA spectrum/projections. |
 | `src/image_preprocessing_reporting.py` | Diagnostic plots, portable tables, and provenance exports. |
 | `src/image_uncertainty.py` | Paired scene-group bootstrap intervals and supplemental evidence/provenance export. |
 | `src/image_validation_audit.py` | Five-fold training-only refits of fixed image candidates, paired differences and computed interpretations. |
@@ -447,6 +452,95 @@ requires date metadata, never predictor dates.
 local and ignored. Source notebooks with saved outputs, helpers, tests, book
 configuration, and experimental evidence belong in the source repository.
 
+## LOF diagnostics and comparison coverage
+
+The tabular chapter retains sklearn LOF at k=10/20/50, the larger-neighborhood
+references, and the unweighted unique-vector references. Duplicate coordinates
+can cause degenerate density estimates, and cutting a shell of tied neighbors
+can make scores depend on input order. Failed references remain in the audit.
+
+The explicitly named `lof_kdistinct_10/20/50` variant counts **other distinct
+coordinates** when choosing its radius and includes all boundary ties. Local
+density/LOF averages still count every original booking, subtracting the query
+once; scores map back to the same original sample before the 5% cutoff.
+This preserves multiplicity but changes the neighborhood definition, so it is
+not presented as an original sklearn result. The rationale follows Section 4 of
+[Breunig et al. (2000)](https://cs.fit.edu/~pkc/ml/related/breunig00sigmod.pdf#page=3).
+
+Distance tolerance is fixed at `atol=1e-12, rtol=1e-10`; score tolerance remains
+`atol=1e-10, rtol=1e-8`. Every estimable setting undergoes **20 predeclared
+permutations**. Positive reachability denominators, finite/stable scores and
+unchanged removal labels are required for primary Jaccard, descriptive KS and
+training-only removal comparisons. Tests use both sklearn on untied unique data
+and an independent expanded-record calculation on duplicate/tied examples.
+
+`lof_tie_audit.csv` and `lof_tie_per_row.csv` retain boundary-shell evidence;
+`lof_order_stability.csv` relates those boundaries to score/label changes.
+`mandatory_coverage.csv` has a requirement name plus only **status** and **reason**.
+`complete_with_adjustment` identifies a validated variant used when an original
+configuration is unusable; an executed name alone never completes this group.
+
+Run `python scripts/run_lof_sensitivity.py` for a focused refresh. It executes
+only the two outlier cells and refreshes the coverage CSV/display using their
+measurements and retained non-LOF evidence. It does not execute the final-test
+cell. All unrelated tabular result files, the selected configuration, final
+artifact, raw data and tabular EDA are hash-protected. The exact source hashes,
+permutation seeds and refresh scope are retained in
+`results/tabular/lof_sensitivity_provenance.csv`.
+
+Verification on **3 December 2026**: the focused real-data refresh took about
+**71 seconds**. All three k-distinct settings passed 20 permutations with no
+observed score or removal-label change; 152 tests passed and one Windows
+symlink test was skipped (153 tests total). The book built all five chapters.
+Original final-model/test evidence and unrelated tabular results were preserved.
+
+## Advanced class resampling and PCA-linked image t-SNE
+
+Section 15 of the tabular notebook compares baseline, **SMOTE, ADASYN and Random
+Under-sampling** with fixed seed/settings. Imputation/scaling/encoding fit on the
+training side before resampling; prediction never resamples validation/test.
+The same five temporal windows use full outcome-purged training histories.
+In nearly balanced windows ADASYN can round every synthetic allocation to zero;
+these cases retain missing scores and explicit reasons rather than substituting
+another sampler or changing the ratio. Evaluated-fold counts accompany CV means.
+
+All four fixed candidates refit on the same mature development cohort and report
+cancellation precision/recall, macro F1 and ROC-AUC on all original test bookings.
+These are **four additional post-hoc test evaluations**, not a fresh independent
+benchmark or a new model-selection stage. The original model, selected policy,
+result CSVs and original manifest remain hash-protected. Actual sampler counts,
+per-class metrics and predictions live in `results/tabular/resampling_*.csv`,
+with a separate `resampling_manifest.json`. Vanilla SMOTE/ADASYN interpolate the
+numeric one-hot design and can produce fractional indicators/counts/cyclic
+coordinates; this feature-space limitation and changed probability priors are
+discussed explicitly. Sampling is not claimed to improve every metric.
+
+Section 9.1 of the image notebook uses the **same 16x16 RGB full-PCA basis fitted
+to all 13,947 retained train originals**. A disclosed sample of 200/class (1,200
+originals) supplies identical IDs to PCA2 and t-SNE, whose input is the first50
+components (91.3764% training variance). Retained spectrum, threshold and PCA2
+projection checks link this supplement to the existing advanced PCA analysis.
+Trustworthiness at k15 is 0.8591 for PCA2 and 0.9264 for t-SNE; class silhouettes
+remain negative. Seeds42/43/44 yield identical PCA-initialized layouts here, so
+they demonstrate reproducibility rather than independent optimization replicates.
+No classifier or image-test evaluation is performed. Five `pca_tsne_*.csv` tables
+and a separate manifest preserve the original image evidence.
+
+For focused reproduction:
+
+```powershell
+python scripts/run_tabular_resampling.py
+python scripts/run_image_pca_embedding.py
+python -m unittest discover -s tests -p "test_tabular_resampling.py" -v
+python -m unittest discover -s tests -p "test_image_pca_embedding.py" -v
+python scripts/build_book.py
+```
+
+Both supplements also run from their source notebooks on Run All. Their
+interpretations, parameters, tables, figures and evidence links are part of the
+single book. A regular `pip install -r requirements.txt` installs the newly
+pinned assignment-approved `imbalanced-learn==0.14.2` and its own dependencies.
+
 ## Requirements and interpretation
 
 Mandatory tabular comparisons include mean/median/mode, KNN 3/5/10, genuine MICE,
@@ -460,8 +554,8 @@ numerical libraries. Its sample size and implementation limitations are disclose
 in code and the notebook; embeddings are recomputed rather than reusing outputs
 from a removed external implementation. Both quantile output
 distributions are retained, although the instructor permits either one. Levene's
-test is discretionary. Explicit `[Nâng cao]` class resampling is optional and was
-not implemented; the required advanced encoders remain included.
+test is discretionary. Explicit `[Nâng cao]` class resampling is included in the
+separate fixed-policy supplement above; the required advanced encoders remain included.
 
 Chronological reconstruction, outcome-maturity purging, duplicate sensitivity,
 repeated masks, normalized errors, ablations, dummy baselines, and tests are additional

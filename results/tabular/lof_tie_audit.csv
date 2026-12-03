@@ -1,0 +1,12 @@
+method,branch,n_neighbors,neighbor_unit,boundary_tie_rows,boundary_tie_pct,boundary_neighbors_max,inclusive_neighbors_mean,actual_record_neighbors_mean,actual_record_neighbors_min,actual_record_neighbors_max,minimum_k_distance,minimum_mean_reachability
+lof_10,full,10,original_rows,2452,61.3,52,13.1145,10.0,10,10,0.0,
+lof_20,full,20,original_rows,2302,57.550000000000004,58,23.03575,20.0,20,20,0.0,
+lof_50,full,50,original_rows,2589,64.725,59,52.66875,50.0,50,50,0.0,
+lof_full_53,full,53,original_rows,2395,59.875,59,55.50775,53.0,53,53,0.007557999559136164,
+lof_full_106,full,106,original_rows,2459,61.475,61,108.48475,106.0,106,106,0.04534799735481698,
+lof_unique_10,unique,10,distinct_vectors,470,11.75,3,10.118,10.0,10,10,0.03778999779568082,
+lof_unique_20,unique,20,distinct_vectors,463,11.575000000000001,4,20.1195,20.0,20,20,0.08313799515049791,
+lof_unique_50,unique,50,distinct_vectors,634,15.85,4,50.1845,50.0,50,50,0.24941398545149351,
+lof_kdistinct_10,distinct_weighted,10,distinct_vectors,470,11.75,3,10.118,30.71525,10,104,0.03778999779568082,0.04173330191349108
+lof_kdistinct_20,distinct_weighted,20,distinct_vectors,463,11.575000000000001,4,20.1195,55.3215,20,124,0.08313799515049791,0.0937191945332885
+lof_kdistinct_50,distinct_weighted,50,distinct_vectors,634,15.85,4,50.1845,131.84925,50,264,0.24941398545149351,0.2700602281496216

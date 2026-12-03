@@ -1,0 +1,91 @@
+{
+  "scope": "Descriptive retained-training-original embedding; no classifier fit or test evaluation.",
+  "official_test_evaluations": 0,
+  "changes_final_selection": false,
+  "pca_basis": "Same full-rank PCA fitted to all retained train at16x16 RGB; no sample PCA refit.",
+  "sample": {
+    "seed": 42,
+    "originals": 1200,
+    "per_class": [
+      {
+        "class_label": "buildings",
+        "eligible_originals": 2184,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.09157509157509157
+      },
+      {
+        "class_label": "forest",
+        "eligible_originals": 2232,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.08960573476702509
+      },
+      {
+        "class_label": "glacier",
+        "eligible_originals": 2393,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.08357709987463435
+      },
+      {
+        "class_label": "mountain",
+        "eligible_originals": 2498,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.08006405124099279
+      },
+      {
+        "class_label": "sea",
+        "eligible_originals": 2267,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.08822232024702249
+      },
+      {
+        "class_label": "street",
+        "eligible_originals": 2373,
+        "sampled_originals": 200,
+        "sampling_fraction": 0.08428150021070376
+      }
+    ],
+    "policy": "Uniform sampling without replacement within each class; same sources across views."
+  },
+  "layout": {
+    "pca_components": 50,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "perplexity": 30.0,
+    "max_iter": 1000,
+    "init": "pca",
+    "learning_rate": "auto",
+    "n_jobs": 1
+  },
+  "limitations": "Descriptive balanced sample; geometry-dependent silhouette, local trustworthiness; no layout tuning or predictive claim.",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "Pillow": "13.0.0",
+    "matplotlib": "3.11.2"
+  },
+  "source_sha256": {
+    "src\\image_pca_embedding.py": "ef7a1976c92af41998cd9852db0160de62a190abcaba5c73bb0f9c2719b47717",
+    "src\\image_transforms.py": "9dcbc1481a46eec63ff9c0dabb38bc2947525f727af49667a3fc3cab9f216487",
+    "src\\image_preprocessing_diagnostics.py": "9d4e1d87148af75a9245fe5f374dac74151c2a9205c7c97a3edc941dd38145f2",
+    "scripts\\run_image_pca_embedding.py": "8a58d1b43f80271f94f8918a33707f503d023fb995aff700e4ed54e2b5403fcf"
+  },
+  "input_sha256": {
+    "results\\image_preprocessing\\pca_scree.csv": "29b26da13469bb89f7f00a7743b54dfa058c0ef0262e05bdd34b1eba271a453a",
+    "results\\image_preprocessing\\pca_thresholds.csv": "728ead318a51cc31cc1e24237c600448ab124604bd512891fccab8b4c30293c6",
+    "results\\image_preprocessing\\pca_all_source_projection.csv": "bee50f46d10ff263bdc195483a92803c2b79775c78f329421e2db25245d5653e",
+    "results\\image_preprocessing\\run_manifest.json": "3bec1be42b2e186e317ec05927328f0fa919945a108ac40dafe944f148b74470",
+    "results\\image_eda\\run_manifest.json": "6c6a2a41956f509bfbb9a5e3729dbce723bf5bed1f52514e6e33e1ea8d64a059",
+    ".cache\\intel-image-classification\\integrity.json": "22279772942fb6cd131fc150228da0f9c32b0cabc07158a2eb4ee0754613bea3"
+  },
+  "result_sha256": {
+    "pca_tsne_sample.csv": "5276c5622a0741ef1693d227dfe871fea922c8a894e0b47778b3730b566d5734",
+    "pca_tsne_coordinates.csv": "93e7a44caac4907beaf62bb7b6bd5a19b4be02d9b3fd0820db6e87dbe18111fe",
+    "pca_tsne_metrics.csv": "2f1a2287403423edc185f050507ce16977c3c8c4ff7e6432013440ab4160f7a1",
+    "pca_tsne_basis_check.csv": "178a3b37243313a2798e59908d6b8a41fb68bbb5a9c0eb3fd3f58cd3e7c56493",
+    "pca_tsne_class_sample.csv": "30f475c7437125098698c75fc6325be58ecee4223abcf7e845e17cd92b528de9"
+  }
+}

@@ -1,6 +1,7 @@
 """Focused regression checks for duplicated-vector LOF and its removal gate."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -12,8 +13,10 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from preprocessing_diagnostics import lof_duplicate_sensitivity, outlier_experiment
-from preprocessing_workflow import evaluate_outlier_removal
+from preprocessing_workflow import evaluate_outlier_removal, outlier_comparison_coverage
+from run_lof_sensitivity import refresh_coverage
 
 
 class LOFSensitivityTests(unittest.TestCase):
@@ -68,7 +71,10 @@ class LOFSensitivityTests(unittest.TestCase):
         self.assertEqual(audit.unique_vectors_before_imputation, 3)
         self.assertEqual(audit.unique_vectors_after_preprocessing, 2)
         self.assertEqual(audit.largest_group, 3)
-        self.assertTrue(result["audit"].n_neighbors.lt(result["audit"].fit_rows).all())
+        used = result["audit"].loc[result["audit"].estimable]
+        self.assertTrue(used.n_neighbors.lt(used.fit_rows).all())
+        distinct = result["audit"].query("branch == 'distinct_weighted'")
+        self.assertFalse(distinct.estimable.any())
 
     def test_one_distinct_vector_is_not_reported_as_reliable_lof(self):
         sample = pd.DataFrame({"x": [1., 1., 1.]})
@@ -83,7 +89,8 @@ class LOFSensitivityTests(unittest.TestCase):
 
         with patch("preprocessing_diagnostics._lof_fit", side_effect=order_dependent):
             result = lof_duplicate_sensitivity(self.sample, self.result["representation"])
-        self.assertFalse(result["audit"].eligible_for_comparison.any())
+        legacy = result["audit"].query("branch != 'distinct_weighted'")
+        self.assertFalse(legacy.eligible_for_comparison.any())
         self.assertTrue(result["order_stability"].changed_labels.gt(0).any())
 
     def test_nonfinite_scores_cannot_enter_comparisons(self):
@@ -92,9 +99,12 @@ class LOFSensitivityTests(unittest.TestCase):
 
         with patch("preprocessing_diagnostics._lof_fit", side_effect=nonfinite):
             result = lof_duplicate_sensitivity(self.sample, self.result["representation"])
-        self.assertFalse(result["audit"].eligible_for_comparison.any())
-        self.assertFalse(result["audit"].finite_scores.any())
-        self.assertTrue(result["pairs"].jaccard.isna().all())
+        legacy = result["audit"].query("branch != 'distinct_weighted'")
+        self.assertFalse(legacy.eligible_for_comparison.any())
+        self.assertFalse(legacy.finite_scores.any())
+        pairs = result["pairs"].loc[~(result["pairs"]['first'].str.startswith('lof_kdistinct_')
+                                    & result["pairs"]['second'].str.startswith('lof_kdistinct_'))]
+        self.assertTrue(pairs.jaccard.isna().all())
 
     def test_removal_gate_skips_warned_methods_and_preserves_validation(self):
         validation = self.sample.iloc[:4].copy()
@@ -117,6 +127,74 @@ class LOFSensitivityTests(unittest.TestCase):
         for indices in calls:
             self.assertTrue(indices.isin(self.sample.index).all())
         self.assertLessEqual(len(calls), self.result["summary"].eligible_for_comparison.sum() + 1)
+
+    def test_tie_evidence_is_row_aligned_and_permutations_are_predeclared(self):
+        result = self.result
+        for method, group in result["lof_tie_per_row"].groupby("method"):
+            self.assertEqual(group.record_id.tolist(), self.sample.index.tolist())
+            orders = result["lof_order_stability"].query('method == @method')
+            self.assertEqual(len(orders), 20)
+            self.assertTrue((orders.boundary_changed_labels + orders.nonboundary_changed_labels
+                             == orders.changed_labels).all())
+        variants = result["lof_audit"].query("branch == 'distinct_weighted' and estimable")
+        self.assertTrue(variants.eligible_for_comparison.all())
+        self.assertTrue(variants.minimum_mean_reachability.gt(0).all())
+
+
+class OutlierCoverageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = outlier_experiment(pd.DataFrame(
+            np.random.default_rng(9).normal(size=(70, 3)), columns=list('abc')), n=70)
+
+    def test_valid_original_comparisons_have_status_and_reason_only(self):
+        coverage = outlier_comparison_coverage(self.result)
+        self.assertEqual(set(coverage), {'status', 'reason'})
+        self.assertEqual(coverage['status'], 'complete')
+
+    def test_variants_are_qualified_and_missing_jaccard_or_ks_prevents_completion(self):
+        summary = self.result['summary'].copy()
+        summary.loc[summary.method.isin(['lof_10', 'lof_20', 'lof_50']),
+                    'eligible_for_comparison'] = False
+        result = {**self.result, 'summary': summary}
+        coverage = outlier_comparison_coverage(result)
+        self.assertEqual(coverage['status'], 'complete_with_adjustment')
+        self.assertIn('distinct OTHER vectors', coverage['reason'])
+        for altered in [
+            {**result, 'jaccard': result['jaccard'].drop(columns='lof_kdistinct_20')},
+            {**result, 'ks': result['ks'].loc[~(result['ks'].method.eq('lof_kdistinct_50')
+                                             & result['ks'].feature.eq('a'))]},
+        ]:
+            self.assertEqual(outlier_comparison_coverage(altered)['status'], 'incomplete')
+
+    def test_invalid_originals_do_not_complete_coverage_without_valid_variants(self):
+        summary = self.result['summary'].copy()
+        summary.loc[summary.method.str.startswith('lof_'), 'eligible_for_comparison'] = False
+        self.assertEqual(outlier_comparison_coverage({**self.result, 'summary': summary})['status'], 'incomplete')
+
+    def test_focused_refresh_changes_only_coverage_output_without_executing_final_cell(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            pd.DataFrame([
+                ['Other retained comparison', True],
+                ['IQR, Z-score, Isolation Forest grids, LOF grids, DBSCAN', True],
+            ], columns=['mandatory_tabular_group', 'executed']).to_csv(
+                results / 'mandatory_coverage.csv', index=False)
+            before, after = {'text': 'frozen final metrics'}, {'text': 'pipeline integrity passed'}
+            cell = {'id': '1e93ad25', 'metadata': {}, 'execution_count': 99,
+                    'source': ["raise AssertionError('must not execute final-test cell')"],
+                    'outputs': [before, {'data': {'text/plain': 'mandatory_tabular_group executed'}}, after]}
+            notebook = {'cells': [cell]}
+            def save(frame, name):
+                frame.to_csv(results / f'{name}.csv', index=False)
+            coverage = refresh_coverage(notebook, results, self.result, save)
+            self.assertEqual(list(coverage.columns), ['mandatory_tabular_group', 'status', 'reason'])
+            self.assertEqual(cell['execution_count'], 99)
+            self.assertEqual(cell['outputs'][0], before)
+            self.assertEqual(cell['outputs'][2], after)
+            self.assertEqual(cell['metadata']['coverage_output_refresh']['official_test_evaluations'], 0)
+            self.assertFalse(cell['metadata']['coverage_output_refresh']['full_cell_executed'])
+            self.assertIn('not rerun', coverage.iloc[0].reason)
 
 
 if __name__ == "__main__":

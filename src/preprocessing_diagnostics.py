@@ -26,6 +26,11 @@ from sklearn.preprocessing import (
     StandardScaler,
 )
 
+from duplicate_aware_lof import (
+    ORDER_REPETITIONS, SCORE_ATOL, SCORE_RTOL, TIE_ATOL, TIE_RTOL,
+    distance_shells, euclidean_distances, weighted_distinct_lof,
+)
+
 
 def _numeric_sample(numeric: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
     """Sample rows without replacement, retaining their supplied temporal order."""
@@ -303,10 +308,11 @@ def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
     original rows BEFORE taking the fifth percentile. They are sensitivity
     analyses, not automatic replacements for the observed frequency distribution.
 
-    Two seeded permutations check neighbor-tie sensitivity. Warnings, nonfinite
-    scores, no distinct-vector contrast, or order-dependent scores/labels exclude
-    a fit from downstream comparisons. Passing these numerical checks does not
-    establish that a booking is erroneous or justify deletion.
+    The additional k-distinct branch includes all boundary ties and preserves
+    multiplicity in density averages. k counts distinct OTHER coordinates, not
+    rows, so it is explicitly labeled as a variant. Twenty predeclared support/
+    row permutations check score and label stability in every branch. Nothing is
+    selected using predictive F1. Invalid reference fits remain diagnostic only.
     """
     values = np.asarray(representation, dtype=float)
     if (values.ndim != 2 or values.shape != sample.shape or len(values) < 2
@@ -338,43 +344,70 @@ def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
     specifications = [(f"lof_{k}", "full", k) for k in base]
     specifications += [(f"lof_full_{k}", "full", k) for k in adaptive]
     specifications += [(f"lof_unique_{k}", "unique", k) for k in base]
+    specifications += [(f"lof_kdistinct_{k}", "distinct_weighted", k) for k in base]
     flags, scores = pd.DataFrame(index=sample.index), pd.DataFrame(index=sample.index)
-    audit, orders = [], []
+    audit, orders, tie_rows, tie_summaries = [], [], [], []
+    distances = {"full": euclidean_distances(values)}
+    if len(unique) >= 2:
+        distances["unique"] = euclidean_distances(unique)
+    order_seeds = list(range(seed + 1, seed + ORDER_REPETITIONS + 1))
     for method, branch, requested in specifications:
         fitted = values if branch == "full" else unique
         expansion = np.arange(len(values)) if branch == "full" else inverse
-        neighbors = min(requested, len(fitted) - 1)
-        estimable = neighbors >= 1 and len(unique) >= 2
+        neighbors = requested if branch == "distinct_weighted" else min(requested, len(fitted) - 1)
+        estimable = 1 <= neighbors < len(fitted) and len(unique) >= 2
         mapped = np.full(len(values), np.nan)
-        messages, zero_distances, stable = "", np.nan, False
+        messages, zero_distances, stable, shell, distinct = "", np.nan, False, None, None
         if estimable:
-            fitted_scores, messages, zero_distances = _lof_fit(fitted, neighbors)
+            if branch == "distinct_weighted":
+                distinct = weighted_distinct_lof(fitted, counts, neighbors)
+                fitted_scores = distinct["negative_scores"]
+                shell = distinct
+                zero_distances = int((shell["k_distance"] == 0).sum())
+            else:
+                fitted_scores, messages, zero_distances = _lof_fit(fitted, neighbors)
+                shell = distance_shells(distances["full" if branch == "full" else "unique"], neighbors)
             mapped = fitted_scores[expansion]
             original_flags, _ = _lof_row_threshold(mapped)
+            boundary_rows = shell["boundary_cut_tie"][expansion]
             stable = True
-            for order_seed in (seed + 1, seed + 2):
+            for order_seed in order_seeds:
                 permutation = np.random.default_rng(order_seed).permutation(len(fitted))
-                permuted, order_warnings, _ = _lof_fit(fitted[permutation], neighbors)
+                if branch == "distinct_weighted":
+                    permuted = weighted_distinct_lof(
+                        fitted[permutation], counts[permutation], neighbors)["negative_scores"]
+                    order_warnings = ""
+                else:
+                    permuted, order_warnings, _ = _lof_fit(fitted[permutation], neighbors)
                 restored = np.empty_like(permuted)
                 restored[permutation] = permuted
                 restored = restored[expansion]
                 reordered_flags, _ = _lof_row_threshold(restored)
                 finite = bool(np.isfinite(restored).all())
-                close = bool(np.allclose(mapped, restored, rtol=1e-8, atol=1e-10))
-                changed = int((original_flags != reordered_flags).sum())
+                close = bool(np.allclose(mapped, restored, rtol=SCORE_RTOL, atol=SCORE_ATOL))
+                changed_mask = original_flags != reordered_flags
+                changed = int(changed_mask.sum())
                 stable &= finite and close and changed == 0 and not order_warnings
+                differences = np.abs(mapped - restored)
                 orders.append({
                     "method": method, "order_seed": order_seed,
                     "finite_scores": finite, "scores_close": close,
                     "changed_labels": changed,
-                    "max_absolute_score_change": float(np.max(np.abs(mapped - restored)))
+                    "max_absolute_score_change": float(differences.max())
                     if finite and np.isfinite(mapped).all() else np.nan,
+                    "boundary_tie_rows": int(boundary_rows.sum()),
+                    "boundary_changed_labels": int((changed_mask & boundary_rows).sum()),
+                    "nonboundary_changed_labels": int((changed_mask & ~boundary_rows).sum()),
+                    "boundary_max_score_change": float(differences[boundary_rows].max())
+                    if finite and boundary_rows.any() else np.nan,
+                    "nonboundary_max_score_change": float(differences[~boundary_rows].max())
+                    if finite and (~boundary_rows).any() else np.nan,
                     "warnings": order_warnings,
                 })
         selected, threshold = _lof_row_threshold(mapped)
         finite = bool(np.isfinite(mapped).all())
         if not estimable:
-            status = "not_estimable: fewer than two distinct vectors"
+            status = "not_estimable: insufficient distinct vectors"
         elif messages:
             status = "diagnostic_only: estimator warning"
         elif not finite:
@@ -384,6 +417,33 @@ def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
         else:
             status = "eligible_exploratory"
         flags[method], scores[method] = selected, mapped
+        if shell is not None:
+            neighborhood_rows = pd.DataFrame({
+                "method": method, "record_id": sample.index,
+                "vector_group": inverse, "group_size": counts[inverse],
+                "k_distance": shell["k_distance"][expansion],
+                "next_distance": shell["next_distance"][expansion],
+                "boundary_cut_tie": shell["boundary_cut_tie"][expansion],
+                "boundary_neighbors": shell["boundary_neighbors"][expansion],
+                "inclusive_neighbors_in_fit_units": shell["inclusive_distinct_neighbors"][expansion],
+                "actual_record_neighbors": distinct["record_neighbors"][inverse]
+                if distinct is not None else neighbors,
+            })
+            tie_rows.append(neighborhood_rows)
+            tie_summaries.append({
+                "method": method, "branch": branch, "n_neighbors": neighbors,
+                "neighbor_unit": "original_rows" if branch == "full" else "distinct_vectors",
+                "boundary_tie_rows": int(neighborhood_rows.boundary_cut_tie.sum()),
+                "boundary_tie_pct": float(100 * neighborhood_rows.boundary_cut_tie.mean()),
+                "boundary_neighbors_max": int(neighborhood_rows.boundary_neighbors.max()),
+                "inclusive_neighbors_mean": float(neighborhood_rows.inclusive_neighbors_in_fit_units.mean()),
+                "actual_record_neighbors_mean": float(neighborhood_rows.actual_record_neighbors.mean()),
+                "actual_record_neighbors_min": int(neighborhood_rows.actual_record_neighbors.min()),
+                "actual_record_neighbors_max": int(neighborhood_rows.actual_record_neighbors.max()),
+                "minimum_k_distance": float(shell["k_distance"].min()),
+                "minimum_mean_reachability": float(distinct["mean_reachability"].min())
+                if distinct is not None else np.nan,
+            })
         audit.append({
             "method": method, "branch": branch, "requested_neighbors": requested,
             "n_neighbors": neighbors, "fit_rows": len(fitted),
@@ -397,6 +457,9 @@ def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
             "outliers": int(selected.sum()) if finite else np.nan,
             "outlier_pct": 100 * selected.mean() if finite else np.nan,
             "order_stable": bool(stable), "warnings": messages,
+            "permutations": ORDER_REPETITIONS if estimable else 0,
+            "minimum_mean_reachability": float(distinct["mean_reachability"].min())
+            if distinct is not None else np.nan,
             "eligible_for_comparison": status == "eligible_exploratory", "status": status,
         })
     audit = pd.DataFrame(audit)
@@ -419,9 +482,9 @@ def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
             })
     return {"flags": flags, "scores": scores, "audit": audit,
             "duplicates": duplicates, "groups": groups, "membership": membership,
-            "order_stability": pd.DataFrame(orders, columns=[
-                "method", "order_seed", "finite_scores", "scores_close", "changed_labels",
-                "max_absolute_score_change", "warnings"]), "pairs": pd.DataFrame(pairs),
+            "order_stability": pd.DataFrame(orders), "pairs": pd.DataFrame(pairs),
+            "tie_audit": pd.DataFrame(tie_summaries),
+            "tie_per_row": pd.concat(tie_rows, ignore_index=True) if tie_rows else pd.DataFrame(),
             "adaptive_neighbors": adaptive}
 
 
@@ -515,6 +578,7 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
         "lof_duplicate_audit": lof["duplicates"], "lof_duplicate_groups": lof["groups"],
         "lof_duplicate_membership": lof["membership"],
         "lof_order_stability": lof["order_stability"], "lof_sensitivity_pairs": lof["pairs"],
+        "lof_tie_audit": lof["tie_audit"], "lof_tie_per_row": lof["tie_per_row"],
         "sample": sample,
         "representation": pd.DataFrame(representation, index=sample.index, columns=sample.columns),
         "iqr_audit": iqr_audit, "ks": ks,
@@ -526,8 +590,10 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
             "dbscan_eps_rule": "90th percentile of training sample ten-neighbour distance",
             "lof_contamination": 0.05,
             "lof_adaptive_neighbors": lof["adaptive_neighbors"],
-            "lof_order_seeds": [seed + 1, seed + 2],
-            "lof_order_score_tolerance": {"rtol": 1e-8, "atol": 1e-10},
+            "lof_order_seeds": list(range(seed + 1, seed + ORDER_REPETITIONS + 1)),
+            "lof_order_score_tolerance": {"rtol": SCORE_RTOL, "atol": SCORE_ATOL},
+            "lof_distance_tie_tolerance": {"rtol": TIE_RTOL, "atol": TIE_ATOL},
+            "lof_distinct_interpretation": "k=10/20/50 counts OTHER distinct vectors; all distance-boundary ties included. Density and LOF averages retain original multiplicity, subtracting the query booking once. Explicit k-distinct variant, not sklearn fixed-k row LOF. Positive reachability denominators required; math.fsum stabilizes reductions without perturbing data.",
             "lof_threshold_policy": "Fifth percentile after mapping scores to original rows; strict inequality preserves ties; actual removal may differ from 5%.",
             "lof_comparison_policy": "Warnings, nonfinite scores, or row-order sensitivity exclude a fit from primary Jaccard, KS and removal evaluation; all fits remain in the diagnostic audit.",
             "lof_unique_interpretation": "Same fitted preprocessing; unique-vector density deliberately changes frequency weighting. A sensitivity analysis, not proof that duplicates are erroneous.",
