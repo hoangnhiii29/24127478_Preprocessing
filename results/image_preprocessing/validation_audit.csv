@@ -1,0 +1,13 @@
+evaluation_split,class_label,images,scene_groups,review_flagged,candidate_test_overlap
+fit,buildings,1747,1747,0,0
+fit,forest,1786,1786,0,0
+fit,glacier,1914,1906,2,9
+fit,mountain,1999,1999,0,0
+fit,sea,1813,1813,0,0
+fit,street,1898,1898,0,0
+validation,buildings,437,437,0,0
+validation,forest,446,446,0,0
+validation,glacier,479,475,5,5
+validation,mountain,499,499,0,0
+validation,sea,454,454,0,0
+validation,street,475,475,0,0

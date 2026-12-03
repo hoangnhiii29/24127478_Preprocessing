@@ -1,0 +1,4 @@
+target_variance,components_required,observations,input_features
+0.9,42,13947,768
+0.95,87,13947,768
+0.99,230,13947,768

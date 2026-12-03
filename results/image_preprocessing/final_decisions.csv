@@ -1,0 +1,2 @@
+selected_experiment,criterion,size,color_space,normalization,augment,validation_f1_macro
+augmentation,"validation macro F1; ties: input dimensions, no augmentation, name",32,RGB,minmax01,True,0.5497860739843382

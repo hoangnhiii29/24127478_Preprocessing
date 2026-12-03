@@ -1,0 +1,17 @@
+method,order_seed,finite_scores,scores_close,changed_labels,max_absolute_score_change,warnings
+lof_10,43,True,False,20,45347997.35804279,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_10,44,True,False,20,45347997.35804279,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,43,True,False,0,16438649.04664278,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_20,44,True,False,0,6613249.620964706,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,43,True,False,0,2491435561.554901,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_50,44,True,False,0,2491435520.4039154,Duplicate values are leading to incorrect results. Increase the number of neighbors for more accurate results.
+lof_full_53,43,True,False,1,40.46032411000476,
+lof_full_53,44,True,False,1,22.490033117811777,
+lof_full_106,43,True,False,4,0.18632747190491905,
+lof_full_106,44,True,False,1,0.09270111258640412,
+lof_unique_10,43,True,False,2,0.3599999439198509,
+lof_unique_10,44,True,False,0,0.3599999439198509,
+lof_unique_20,43,True,False,0,0.15203596210416648,
+lof_unique_20,44,True,False,0,0.05497603219200098,
+lof_unique_50,43,True,False,0,0.03006234480313985,
+lof_unique_50,44,True,False,0,0.22611442028830453,

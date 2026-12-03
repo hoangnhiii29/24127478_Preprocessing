@@ -1,0 +1,7 @@
+method,sigma,classes,images,f_statistic,p_value,anova_supported,p_value_bonferroni
+sobel,1.0,6,13947,882.2399095616801,0.0,True,0.0
+sobel,2.0,6,13947,531.4932371408265,0.0,True,0.0
+prewitt,1.0,6,13947,875.7626486333704,0.0,True,0.0
+prewitt,2.0,6,13947,530.8882511717676,0.0,True,0.0
+canny,1.0,6,13947,903.059961899017,0.0,True,0.0
+canny,2.0,6,13947,549.6028931169114,0.0,True,0.0

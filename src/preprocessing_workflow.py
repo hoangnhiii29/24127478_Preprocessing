@@ -39,6 +39,44 @@ def compare_component(component, values, Xtrain, ytrain, Xvalidation, yvalidatio
     return pd.DataFrame(rows).sort_values("f1", ascending=False, kind="stable"), estimators
 
 
+def evaluate_outlier_removal(outliers, Xtrain, ytrain, Xvalidation, yvalidation):
+    """Compare eligible masks on one training sample and unchanged validation.
+
+    Failed LOF diagnostics remain explicit skipped rows, with no model fit or
+    validation metric. Repeated masks reuse the same evaluation rather than
+    fitting identical models. This diagnostic never selects a final pipeline.
+    """
+    flags = outliers["flags"]
+    sample_index = outliers["sample"].index
+    if not flags.index.equals(sample_index) or not sample_index.isin(Xtrain.index).all():
+        raise ValueError("Outlier masks must align with the original training sample.")
+    audit = outliers["summary"].set_index("method")
+    rows, evaluated = [], {}
+    for method in ["keep", *flags.columns]:
+        if method != "keep" and not audit.loc[method, "eligible_for_comparison"]:
+            rows.append({"policy": method, "status": "skipped: " + audit.loc[method, "status"],
+                         "sample_rows": len(sample_index)})
+            continue
+        mask = np.zeros(len(sample_index), dtype=bool) if method == "keep" else flags[method].to_numpy()
+        retained = sample_index[~mask]
+        if len(retained) < 20 or ytrain.loc[retained].nunique() < 2:
+            rows.append({"policy": method, "status": "not_estimable: insufficient class support",
+                         "sample_rows": len(sample_index), "train_rows": len(retained)})
+            continue
+        key = mask.tobytes()
+        reused = evaluated.get(key)
+        if reused is None:
+            result, _ = evaluate_configuration(
+                {}, Xtrain.loc[retained], ytrain.loc[retained], Xvalidation, yvalidation)
+            evaluated[key] = (method, result)
+        else:
+            result = {**reused[1], "seconds": 0.0}
+        rows.append({"policy": method, "status": "executed", "sample_rows": len(sample_index),
+                     "removed_rows": int(mask.sum()),
+                     "fit_reused_from": reused[0] if reused is not None else "", **result})
+    return pd.DataFrame(rows)
+
+
 def cross_validate_pipeline(estimator, X, y, meta, folds):
     """Clone a complete estimator for each purged, date-grouped training fold."""
     rows = []

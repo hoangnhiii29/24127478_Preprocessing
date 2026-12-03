@@ -1,0 +1,7 @@
+operation,parameters
+horizontal_flip,"{""probability"": 0.5}"
+rotation,"{""probability"": 0.5, ""degrees"": [-10.0, 10.0]}"
+crop,"{""probability"": 0.5, ""side_fraction"": [0.8, 1.0]}"
+gaussian_noise,"{""probability"": 0.5, ""sigma_255"": [2.0, 10.0]}"
+brightness,"{""probability"": 0.5, ""factor"": [0.8, 1.2]}"
+contrast,"{""probability"": 0.5, ""factor"": [0.8, 1.2]}"

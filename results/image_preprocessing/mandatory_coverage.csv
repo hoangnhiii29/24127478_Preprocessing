@@ -1,0 +1,7 @@
+requirement,complete
+Three resize sizes + SSIM/PSNR,True
+Four color spaces + PCA50,True
+Four normalizations + KS,True
+At least five augmentation operations + joint t-SNE,True
+Classifier comparisons and removal ablations,True
+Frozen official test evaluation,True

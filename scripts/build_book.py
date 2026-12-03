@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 
 def _text(value):
@@ -276,13 +277,32 @@ def _chapter_paths(source):
     return paths
 
 
+def _result_links(content, chapter, source, assets):
+    """Keep linked CSV/JSON evidence accessible from the flat HTML chapters."""
+    def replace(match):
+        url = urlsplit(html.unescape(match[1]))
+        if url.scheme or url.netloc or not url.path.endswith((".csv", ".json")):
+            return match[0]
+        path = (chapter.parent / unquote(url.path)).resolve()
+        if not path.is_relative_to((source / "results").resolve()):
+            return match[0]
+        if not path.is_file():
+            raise FileNotFoundError(f"Linked result file from {chapter.name} is missing: {path}")
+        relative = path.relative_to(source)
+        assets[relative] = path
+        target = urlunsplit(("", "", quote(relative.as_posix()), url.query, url.fragment))
+        return f'href="{html.escape(target, quote=True)}"'
+
+    return re.sub(r'href="([^"]+)"', replace, content)
+
+
 def build_book(source, output):
     source, output = Path(source).resolve(), Path(output).resolve()
     paths = _chapter_paths(source)
     config = source / "_config.yml"
     config_title = re.search(r"^title:\s*(.+)$", config.read_text(encoding="utf-8"), re.M) if config.exists() else None
     book_title = config_title[1].strip().strip('\"\'') if config_title else "24127478 · Data Preprocessing"
-    chapters = []
+    chapters, assets = [], {}
     # Validate and render every chapter before writing any HTML.
     for path in paths:
         if path.suffix == ".ipynb":
@@ -292,6 +312,7 @@ def build_book(source, output):
         else:
             markdown = path.read_text(encoding="utf-8")
             content = render_markdown(markdown)
+        content = _result_links(content, path, source, assets)
         title_match = re.search(r"^#\s+(.+)$", markdown, re.M)
         title = title_match[1] if title_match else path.stem.replace("_", " ")
         chapters.append((path.stem, title, content))
@@ -307,6 +328,11 @@ def build_book(source, output):
                 f'<main><article>{content}</article><footer>Built from repository notebooks with Python standard library tools.</footer>'
                 '</main></body></html>')
         (output / (stem + ".html")).write_text(page, encoding="utf-8")
+    for relative, path in assets.items():
+        destination = output / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.resolve() != path:
+            shutil.copyfile(path, destination)
     shutil.copyfile(output / (chapters[0][0] + ".html"), output / "index.html")
     (output / ".nojekyll").write_text("", encoding="utf-8")
     return len(chapters)

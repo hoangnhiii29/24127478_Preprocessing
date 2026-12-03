@@ -12,8 +12,14 @@ labeled images is evaluated from the actual image-reading results. Original data
 is preserved. Statistical EDA examines pHash duplicate candidates with separate
 decoded-pixel confirmation, class proportions, full-pixel RGB histograms/KDE,
 and image-level brightness/contrast by class. A keep/exclude manifest records
-duplicate decisions without changing source files. The image preprocessing
-pipeline and before/after-normalization KS tests remain subsequent work.
+duplicate decisions without changing source files. The following image
+preprocessing chapter compares three resolutions, four color spaces, four pixel
+normalizations, and six training-only augmentation operations. A fixed
+training-fitted PCA50 plus Logistic Regression adapter supports controlled
+validation comparisons, removal ablations, and one frozen official test evaluation.
+SSIM/PSNR, before/after-normalization KS, a shared augmentation t-SNE, and optional
+full PCA/edge analyses supply separate diagnostic evidence. Detailed results live
+in `results/image_preprocessing/`; model and pixel caches remain local.
 
 The preprocessing chapter defines prediction at booking creation, excludes outcome
 fields and questionable later information, and compares the required techniques on

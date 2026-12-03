@@ -273,6 +273,158 @@ def imputation_experiment(
     }
 
 
+def _lof_fit(values: np.ndarray, neighbors: int) -> tuple:
+    """Keep every estimator warning alongside its training scores and distances."""
+    with warnings.catch_warnings(record=True) as captured:
+        warnings.simplefilter("always")
+        detector = LocalOutlierFactor(n_neighbors=neighbors, contamination=0.05, n_jobs=1)
+        detector.fit(values)
+        distances = detector.kneighbors(n_neighbors=neighbors)[0][:, -1]
+    return (detector.negative_outlier_factor_.copy(),
+            "; ".join(sorted({str(item.message) for item in captured})),
+            int((distances == 0).sum()))
+
+
+def _lof_row_threshold(scores: np.ndarray) -> tuple:
+    """Threshold original-row scores; preserve ties, including duplicate groups."""
+    if not np.isfinite(scores).all():
+        return np.zeros(len(scores), dtype=bool), np.nan
+    threshold = float(np.percentile(scores, 5))
+    return scores < threshold, threshold
+
+
+def lof_duplicate_sensitivity(sample: pd.DataFrame, representation: np.ndarray,
+                              seed: int = 42) -> dict:
+    """Audit duplicates without fitting preprocessing again or reading labels.
+
+    Full-frequency fits retain the original 10/20/50 settings and add at most
+    two larger neighborhoods derived from maximum duplicate-group size. Unique
+    fits change density weighting deliberately; their scores are expanded to the
+    original rows BEFORE taking the fifth percentile. They are sensitivity
+    analyses, not automatic replacements for the observed frequency distribution.
+
+    Two seeded permutations check neighbor-tie sensitivity. Warnings, nonfinite
+    scores, no distinct-vector contrast, or order-dependent scores/labels exclude
+    a fit from downstream comparisons. Passing these numerical checks does not
+    establish that a booking is erroneous or justify deletion.
+    """
+    values = np.asarray(representation, dtype=float)
+    if (values.ndim != 2 or values.shape != sample.shape or len(values) < 2
+            or not np.isfinite(values).all()):
+        raise ValueError("LOF needs at least two aligned rows of finite feature vectors.")
+    unique, inverse, counts = np.unique(values, axis=0, return_inverse=True,
+                                         return_counts=True)
+    largest = int(counts.max())
+    duplicates = pd.DataFrame([{
+        "sample_rows": len(sample),
+        "unique_vectors_before_imputation": len(sample.drop_duplicates()),
+        "unique_vectors_after_preprocessing": len(unique),
+        "extra_duplicate_rows": len(sample) - len(unique),
+        "rows_in_duplicate_groups": int(counts[counts > 1].sum()),
+        "duplicate_groups": int((counts > 1).sum()),
+        "largest_group": largest,
+    }])
+    groups = pd.DataFrame(unique, columns=sample.columns)
+    groups.insert(0, "multiplicity", counts)
+    groups.index.name = "vector_group"
+    membership = pd.DataFrame({"vector_group": inverse, "group_size": counts[inverse]},
+                              index=sample.index)
+    base = (10, 20, 50)
+    effective_base = {min(k, len(values) - 1) for k in base}
+    # k >= group size reaches beyond the group's other m-1 identical rows.
+    adaptive_start = max(51, largest)
+    adaptive = sorted({min(k, len(values) - 1)
+                       for k in (adaptive_start, 2 * adaptive_start)} - effective_base)
+    specifications = [(f"lof_{k}", "full", k) for k in base]
+    specifications += [(f"lof_full_{k}", "full", k) for k in adaptive]
+    specifications += [(f"lof_unique_{k}", "unique", k) for k in base]
+    flags, scores = pd.DataFrame(index=sample.index), pd.DataFrame(index=sample.index)
+    audit, orders = [], []
+    for method, branch, requested in specifications:
+        fitted = values if branch == "full" else unique
+        expansion = np.arange(len(values)) if branch == "full" else inverse
+        neighbors = min(requested, len(fitted) - 1)
+        estimable = neighbors >= 1 and len(unique) >= 2
+        mapped = np.full(len(values), np.nan)
+        messages, zero_distances, stable = "", np.nan, False
+        if estimable:
+            fitted_scores, messages, zero_distances = _lof_fit(fitted, neighbors)
+            mapped = fitted_scores[expansion]
+            original_flags, _ = _lof_row_threshold(mapped)
+            stable = True
+            for order_seed in (seed + 1, seed + 2):
+                permutation = np.random.default_rng(order_seed).permutation(len(fitted))
+                permuted, order_warnings, _ = _lof_fit(fitted[permutation], neighbors)
+                restored = np.empty_like(permuted)
+                restored[permutation] = permuted
+                restored = restored[expansion]
+                reordered_flags, _ = _lof_row_threshold(restored)
+                finite = bool(np.isfinite(restored).all())
+                close = bool(np.allclose(mapped, restored, rtol=1e-8, atol=1e-10))
+                changed = int((original_flags != reordered_flags).sum())
+                stable &= finite and close and changed == 0 and not order_warnings
+                orders.append({
+                    "method": method, "order_seed": order_seed,
+                    "finite_scores": finite, "scores_close": close,
+                    "changed_labels": changed,
+                    "max_absolute_score_change": float(np.max(np.abs(mapped - restored)))
+                    if finite and np.isfinite(mapped).all() else np.nan,
+                    "warnings": order_warnings,
+                })
+        selected, threshold = _lof_row_threshold(mapped)
+        finite = bool(np.isfinite(mapped).all())
+        if not estimable:
+            status = "not_estimable: fewer than two distinct vectors"
+        elif messages:
+            status = "diagnostic_only: estimator warning"
+        elif not finite:
+            status = "diagnostic_only: nonfinite scores"
+        elif not stable:
+            status = "diagnostic_only: row-order sensitivity"
+        else:
+            status = "eligible_exploratory"
+        flags[method], scores[method] = selected, mapped
+        audit.append({
+            "method": method, "branch": branch, "requested_neighbors": requested,
+            "n_neighbors": neighbors, "fit_rows": len(fitted),
+            "sample_rows": len(sample), "estimable": estimable,
+            "zero_k_distance_fit_rows": zero_distances,
+            "finite_scores": finite,
+            "minimum_negative_lof": float(mapped.min()) if finite else np.nan,
+            "maximum_negative_lof": float(mapped.max()) if finite else np.nan,
+            "row_weighted_threshold": threshold,
+            "rows_tied_at_threshold": int((mapped == threshold).sum()) if finite else 0,
+            "outliers": int(selected.sum()) if finite else np.nan,
+            "outlier_pct": 100 * selected.mean() if finite else np.nan,
+            "order_stable": bool(stable), "warnings": messages,
+            "eligible_for_comparison": status == "eligible_exploratory", "status": status,
+        })
+    audit = pd.DataFrame(audit)
+    eligibility = audit.set_index("method").eligible_for_comparison
+    pairs = []
+    for position, first in enumerate(flags):
+        for second in flags.columns[position + 1:]:
+            both_finite = bool(np.isfinite(scores[[first, second]]).all().all())
+            union = (flags[first] | flags[second]).sum()
+            varying = scores[first].nunique() > 1 and scores[second].nunique() > 1
+            pairs.append({
+                "first": first, "second": second,
+                "both_eligible": bool(eligibility[first] and eligibility[second]),
+                "jaccard": ((flags[first] & flags[second]).sum() / union if union else 1.)
+                if both_finite else np.nan,
+                "changed_labels": int((flags[first] != flags[second]).sum())
+                if both_finite else np.nan,
+                "score_spearman": float(stats.spearmanr(scores[first], scores[second]).statistic)
+                if both_finite and varying else np.nan,
+            })
+    return {"flags": flags, "scores": scores, "audit": audit,
+            "duplicates": duplicates, "groups": groups, "membership": membership,
+            "order_stability": pd.DataFrame(orders, columns=[
+                "method", "order_seed", "finite_scores", "scores_close", "changed_labels",
+                "max_absolute_score_change", "warnings"]), "pairs": pd.DataFrame(pairs),
+            "adaptive_neighbors": adaptive}
+
+
 def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> dict:
     """Detect and describe outliers on one common, bounded training sample.
 
@@ -283,6 +435,8 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
     distance (including the point itself); it is an exploratory density setting.
     """
     sample = _numeric_sample(numeric, n, seed)
+    if len(sample) < 2:
+        raise ValueError("Outlier diagnostics require at least two training rows.")
     imputer = SimpleImputer(strategy="median")
     raw_imputed = imputer.fit_transform(sample)
     representation = StandardScaler().fit_transform(raw_imputed)
@@ -306,12 +460,8 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
             max_samples=min(256, len(sample)), random_state=seed, n_jobs=1,
         )
         flags[f"iforest_{contamination:g}"] = detector.fit_predict(representation) == -1
-    for neighbors in (10, 20, 50):
-        detector = LocalOutlierFactor(
-            n_neighbors=min(neighbors, len(sample) - 1),
-            contamination=0.05, n_jobs=1,
-        )
-        flags[f"lof_{neighbors}"] = detector.fit_predict(representation) == -1
+    lof = lof_duplicate_sensitivity(sample, representation, seed=seed)
+    flags = pd.concat([flags, lof["flags"]], axis=1)
     min_samples = min(10, len(sample))
     distances = NearestNeighbors(n_neighbors=min_samples, n_jobs=1).fit(
         representation
@@ -326,15 +476,24 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
         "outliers": flags.sum(axis=0).to_numpy(dtype=int),
         "outlier_pct": flags.mean(axis=0).to_numpy() * 100,
     })
-    jaccard = pd.DataFrame(index=flags.columns, columns=flags.columns, dtype=float)
-    for first in flags:
-        for second in flags:
-            union = (flags[first] | flags[second]).sum()
+    lof_status = lof["audit"].set_index("method")
+    summary["eligible_for_comparison"] = summary.method.map(
+        lof_status.eligible_for_comparison).fillna(True).astype(bool)
+    summary["status"] = summary.method.map(lof_status.status).fillna("eligible_exploratory")
+    summary["warnings"] = summary.method.map(lof_status.warnings).fillna("")
+    unavailable = summary.method.isin(lof_status.index[~lof_status.finite_scores])
+    if unavailable.any():
+        summary.loc[unavailable, ["outliers", "outlier_pct"]] = np.nan
+    primary_flags = flags.loc[:, summary.loc[summary.eligible_for_comparison, "method"]]
+    jaccard = pd.DataFrame(index=primary_flags.columns, columns=primary_flags.columns, dtype=float)
+    for first in primary_flags:
+        for second in primary_flags:
+            union = (primary_flags[first] | primary_flags[second]).sum()
             jaccard.loc[first, second] = (
-                (flags[first] & flags[second]).sum() / union if union else 1.0
+                (primary_flags[first] & primary_flags[second]).sum() / union if union else 1.0
             )
     ks_records = []
-    for method in flags:
+    for method in primary_flags:
         for feature in sample:
             before = sample[feature].dropna().to_numpy()
             after = sample.loc[~flags[method], feature].dropna().to_numpy()
@@ -351,7 +510,11 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
     ks = pd.DataFrame(ks_records)
     ks["holm_nominal_p"] = _holm(ks["nominal_p"])
     return {
-        "summary": summary, "flags": flags, "jaccard": jaccard,
+        "summary": summary, "flags": flags, "primary_flags": primary_flags, "jaccard": jaccard,
+        "lof_audit": lof["audit"], "lof_scores": lof["scores"],
+        "lof_duplicate_audit": lof["duplicates"], "lof_duplicate_groups": lof["groups"],
+        "lof_duplicate_membership": lof["membership"],
+        "lof_order_stability": lof["order_stability"], "lof_sensitivity_pairs": lof["pairs"],
         "sample": sample,
         "representation": pd.DataFrame(representation, index=sample.index, columns=sample.columns),
         "iqr_audit": iqr_audit, "ks": ks,
@@ -362,6 +525,12 @@ def outlier_experiment(numeric: pd.DataFrame, n: int = 4000, seed: int = 42) -> 
             "dbscan_eps": eps, "dbscan_min_samples": min_samples,
             "dbscan_eps_rule": "90th percentile of training sample ten-neighbour distance",
             "lof_contamination": 0.05,
+            "lof_adaptive_neighbors": lof["adaptive_neighbors"],
+            "lof_order_seeds": [seed + 1, seed + 2],
+            "lof_order_score_tolerance": {"rtol": 1e-8, "atol": 1e-10},
+            "lof_threshold_policy": "Fifth percentile after mapping scores to original rows; strict inequality preserves ties; actual removal may differ from 5%.",
+            "lof_comparison_policy": "Warnings, nonfinite scores, or row-order sensitivity exclude a fit from primary Jaccard, KS and removal evaluation; all fits remain in the diagnostic audit.",
+            "lof_unique_interpretation": "Same fitted preprocessing; unique-vector density deliberately changes frequency weighting. A sensitivity analysis, not proof that duplicates are erroneous.",
             "ks_interpretation": "Subset-versus-full comparisons are dependent; p-values and Holm adjustment are nominal exploratory descriptions, not calibrated evidence of data quality.",
         },
     }

@@ -3,24 +3,24 @@
 **Student:** Nguyen Hoang Nhi. **Student ID:** 24127478.
 
 This project studies hotel booking cancellations with a completed EDA and a tabular
-preprocessing chapter, plus statistical EDA of the Intel image dataset.
+preprocessing chapter, plus statistical EDA and controlled preprocessing of the Intel image dataset.
 The source notebooks are executed by a local Python runner and published by a
 local static book builder. Both tools use Python's standard library.
 
 ## Repository layout
 
-`book/` contains only source notebooks, including their saved outputs.
+`book/` contains the introduction and source notebooks, including their saved outputs.
 Reusable Python modules live in `src/`; execution and website-building tools live
 in `scripts/`. Run the commands below from the repository root unless stated
 otherwise.
 
 ```text
-book/               Source notebooks (.ipynb only)
+book/               Introduction (intro.md) and source notebooks with saved outputs
 src/                Reusable preprocessing and image-inspection modules
 scripts/            Notebook runner and static book builder
-docs/               Introduction and supporting documentation
 results/tabular/    Retained tabular CSV evidence and run manifest
 results/image_eda/  Image EDA statistics, duplicate decisions, and run manifest
+results/image_preprocessing/  Image experiments, ablations, and run manifest
 data/raw/           Local original datasets (ignored)
 data/processed/     Generated datasets and fitted pipeline (ignored)
 tests/              Regression tests
@@ -36,7 +36,7 @@ requirements.txt    Pinned dependencies
 The runner and notebook setup locate `src/` and `scripts/` from repository
 markers. Shared modules keep their existing import names so the saved `pickle`
 pipeline can still resolve its helper classes. Book configuration remains at the
-repository root and references `docs/intro.md` and notebooks under `book/`.
+repository root and references `book/intro.md` and notebooks under `book/`.
 
 ## Environment and dataset
 
@@ -98,7 +98,8 @@ Execute the source notebooks from PowerShell with the project environment active
 .\.venv\Scripts\Activate.ps1
 python scripts/notebook_runtime.py book/01_EDA_tabular.ipynb
 python scripts/notebook_runtime.py book/02_preprocessing_tabular.ipynb
-python scripts/notebook_runtime.py book/04_EDA_image.ipynb
+python scripts/notebook_runtime.py book/03_EDA_image.ipynb
+python scripts/notebook_runtime.py book/04_preprocessing_image.ipynb
 python -m unittest discover -s tests -v
 python scripts/build_book.py
 ```
@@ -139,7 +140,7 @@ figures document the regression checks and fold-planning verification.
 
 ## Intel image dataset EDA
 
-Notebook [04_EDA_image.ipynb](book/04_EDA_image.ipynb) implements **Dataset Loading,
+Notebook [03_EDA_image.ipynb](book/03_EDA_image.ipynb) implements **Dataset Loading,
 Initial Inspection, and Statistical EDA** in English. The source is
 [Intel Image Classification on Kaggle](https://www.kaggle.com/datasets/puneet6060/intel-image-classification),
 identifier `puneet6060/intel-image-classification`, with dataset version 2 pinned for
@@ -174,7 +175,7 @@ To execute and save outputs from the repository root in PowerShell with `.venv`
 activated:
 
 ```powershell
-python scripts/notebook_runtime.py book/04_EDA_image.ipynb
+python scripts/notebook_runtime.py book/03_EDA_image.ipynb
 python -m unittest discover -s tests -p "test_image*.py" -v
 python scripts/build_book.py
 ```
@@ -182,7 +183,7 @@ python scripts/build_book.py
 Alternatively, run from `book/` with the same environment activated:
 
 ```powershell
-python ../scripts/notebook_runtime.py 04_EDA_image.ipynb
+python ../scripts/notebook_runtime.py 03_EDA_image.ipynb
 ```
 
 `_toc.yml` includes the image chapter in the book. The builder renders saved
@@ -229,7 +230,7 @@ confirmed training groups with contradictory labels. Original files are never
 deleted or rewritten. CSV exports contain relative paths, and `run_manifest.json`
 records dataset integrity, software versions, decisions, and result checksums.
 
-The planned `05_preprocessing_image.ipynb` chapter will compare resizing,
+The following `04_preprocessing_image.ipynb` chapter compares resizing,
 color-space conversion, normalization, augmentation, PCA/t-SNE, and classifiers.
 KS tests belong to its before/after-normalization comparisons; this EDA chapter
 does not report them as completed.
@@ -244,6 +245,154 @@ missing/changed cache files, invalid manifests, reproducible sampling,
 duplicate-search completeness and split policies, and full-pixel statistics.
 A symlink test may be skipped on Windows if creating symlinks is not permitted.
 
+## Intel image preprocessing
+
+Notebook [04_preprocessing_image.ipynb](book/04_preprocessing_image.ipynb) consumes
+verified image EDA evidence and can run in a fresh process. Run image EDA first on
+a fresh clone; missing or stale manifest/checksum evidence stops execution with
+instructions to rerun EDA. Existing valid evidence is reused without executing EDA.
+
+```powershell
+python scripts/notebook_runtime.py book/04_preprocessing_image.ipynb
+python -m unittest discover -s tests -p "test_image*.py" -v
+python scripts/build_book.py
+```
+
+The chapter compares 32/64/128-pixel bicubic square resizing, RGB/GRAY/HSV/LAB,
+Min-Max [0,1] and [-1,1], global and per-channel Z-score, and six deterministic
+scene augmentations. Classifier comparisons use **one common training-only,
+unwhitened PCA50 adapter followed by fixed Logistic Regression**, including the
+baseline. This bounds the 128x128 resource cost; no extra common scaler erases the
+normalization comparisons. The adapter and the fixed regularization convention
+limit interpretation of normalization effects. PCA variance ratios across color
+spaces also depend on encoding units and feature dimensions.
+
+All pHash candidate links form conservative scene groups, including links through
+unlabeled images. The fixed first StratifiedGroupKFold(5) fold separates 11,157 fit
+and 2,790 validation observations from the 13,947 retained training images. These
+groups are safeguards, not proof of complete scene separation. Fourteen retained
+train images belong to candidate groups connected to test; their uncertainty is
+flagged rather than silently changing the EDA keep policy. Selection uses validation
+macro F1 and removal ablations. The selected configuration is frozen before refitting
+on retained train and evaluating all 3,000 official test images once.
+
+SSIM/PSNR compare native images with resized/native-size-reconstructed images on
+the same pixel grid. SSIM uses Gaussian local statistics implemented with SciPy;
+no unapproved scikit-image dependency is used. KS retains D and conventional
+p-values from matched training-pixel samples; paired/spatial dependence and changed
+units make its p-values descriptive, not evidence of classifier improvement.
+Augmentation t-SNE uses one joint paired embedding. Augmentation adds one descendant
+per training source; normalization statistics are fitted on originals only.
+
+Optional full-rank PCA uses all retained train at **16x16 RGB**; exact 90/95/99%
+thresholds apply to that compact feature space. Every original readable image is
+projected after the model is frozen. Sobel, Prewitt and Canny use two settings each
+on all retained train at64x64, with edge-density ANOVA and Bonferroni adjustment.
+
+`results/image_preprocessing/` retains portable CSV evidence and a provenance
+manifest. `.cache/image_preprocessing/` stores ignored derived pixel arrays.
+`data/processed/intel_image_pipeline.pkl` contains transformations, fitted pixel
+statistics, PCA and classifier; add `src/` to `sys.path` before loading the trusted
+local artifact and pass a DataFrame with source `path` values to `pipeline.predict`.
+Source images are preserved. Running all experiments can take several minutes and
+uses disk cache plus memory for the current PCA fit; the full dataset is used for
+classifier comparisons, while the t-SNE visualization explicitly samples training
+pairs.
+
+Image preprocessing verification on **2 December 2026**: all **16 code cells**
+executed successfully on the real dataset (about 16.5 minutes), producing **14
+figures** and **29 CSV tables**. The full suite ran **102 tests: 101 passed, 1
+Windows symlink test skipped**. The static builder rendered all **5 chapters**.
+A loaded fitted artifact reproduced the saved predictions on 30 actual test images.
+
+Validation selected **32x32 RGB, Min-Max [0,1], augmentation, PCA50 and Logistic
+Regression**: validation macro F1 **0.5498**, official test macro F1 **0.5195** and
+accuracy **0.5357**. Combining individual factor winners did not outperform this
+candidate. These are simple-classifier results under the declared feature adapter,
+not a claim about state-of-the-art image recognition or a significant improvement.
+
+The corrected component study uses a separate **32x32 LAB, Min-Max [0,1],
+augmented** reference. Three contrasts remove normalization, LAB conversion, or
+augmentation individually; two change only resolution to 64x64 or 128x128. All
+six fixed configurations use the same five original scene-group folds, with
+train-only normalization/PCA fitting and fixed Logistic Regression. First-fold
+paired scene bootstrap intervals and five-fold signed differences accompany the
+scores. These post-selection diagnostics do not reselect the final pipeline.
+
+`ablation_summary.csv` now contains these six distinct configurations, with
+`delta_from_reference` defined as candidate minus the declared full reference.
+`combined_ablation_summary.csv` retains the original combined context: the
+already-32x32 size reset and already-raw normalization removal are
+`not_applicable`, with missing scores/deltas. The size reset is named
+`size_reference_32`; resolution comparisons retain resizing. Identical aliases
+are excluded from the measured selection tables rather than counted as zero
+effects. Configuration reuse remains valid when all effective settings match.
+
+To reproduce only this correction, without rerunning unrelated image diagnostics
+or the official test:
+
+```powershell
+python scripts/run_image_ablation.py
+```
+
+This command verifies retained evidence, computes the six-configuration study,
+updates the affected notebook tables and manifest, and verifies that the frozen
+selection, final fitted artifact and official-test CSVs remain unchanged. A full
+future notebook run includes the same study before exporting its evidence.
+
+The correction was measured on **3 December 2026** with **30 fresh fits and
+2,000 paired scene-group bootstrap draws**. All five first-fold intervals include
+zero; component effects remain conditional on the declared reference and folds.
+Targeted verification passed **20 related tests**, checked all **40 CSV checksums**,
+recomputed the **30 saved prediction scores and 25 paired differences**, and built
+all **5 chapters**. No full test-suite run was needed for this correction.
+
+## Training-only stability and uncertainty supplements
+
+The tabular chapter supplements its 6,000-row CV with all eligible observations
+from the original 25,110-row, outcome-mature training snapshot. Thirty fits compare
+six fixed scaling/company policies on the same five dated windows, purging labels
+unavailable at each training cutoff. The selected policy has mean F1 **0.7774**,
+versus **0.8160** for minimal and **0.8112** for default, and beats minimal in only
+**1 of 5** windows. Its mean paired difference is **-0.0386**. The one-component
+controls and support tables qualify this historical weakness without changing the
+original mature-validation choice or frozen official-test evaluation. Six
+`results/tabular/full_history_stability_*.csv` files retain scores, controls,
+date/class support, and separate source/input/result checksum provenance.
+
+The image chapter adds a post-selection audit of three fixed candidates: baseline
+RGB, LAB, and augmented RGB, all at 32x32 with Min-Max [0,1], PCA50 and Logistic
+Regression. Every candidate is freshly refitted on all five original scene-group folds,
+including the first fold; any discrepancy from the retained core scores is reported.
+A paired
+scene-group bootstrap with 2,000 shared resamples gives descriptive 95% percentile
+intervals for the two original-fold macro-F1 differences. Five-fold signed
+differences, ranges and win counts separately describe refitting variation.
+Bootstrap intervals condition on fitted models; overlapping folds and earlier
+validation reuse prevent treating this supplement as an independent evaluation
+of the complete search. Five `validation_stability_*.csv` / `validation_bootstrap.csv`
+tables and their hashes are merged into the image manifest, preserving the original
+result CSVs, selected configuration, final artifact and official-test metrics.
+
+In the retained supplement, LAB wins **3 of 5** folds with mean paired macro-F1
+difference **-0.000227**; augmentation wins **1 of 5** with mean difference
+**+0.000047**. Both first-fold conditional 95% intervals include zero. These
+results do not establish stable improvements. The fresh first-fold baseline has
+macro F1 **0.543275**, versus **0.543937** in the original core tables; the report
+keeps this distinction explicit rather than replacing the original measurements.
+
+Both supplements run from their source notebooks using the execution commands
+above. Their source, code cells, numerical outputs and interpretations are included
+in the book; no new official-test evaluation is performed by either diagnostic.
+
+Supplementary verification on **3 December 2026** executed the added diagnostics
+on the real datasets: **30 tabular fits, 15 image fits and 2,000 paired bootstrap
+resamples**. The isolated image audit took about **10.6 minutes**, including dataset
+verification and image I/O. The suite ran **127 tests: 126 passed, 1 Windows symlink
+test skipped**; the book built all **5 chapters**. Original official-test results
+and both fitted final artifacts were preserved. This verification executed the
+added diagnostic cells, rather than rerunning the original test evaluations.
+
 ## Code and retained results
 
 | Source | Purpose |
@@ -252,6 +401,7 @@ A symlink test may be skipped on Windows if creating symlinks is not permitted.
 | `src/preprocessing_diagnostics.py` | Repeated MCAR/MICE reconstruction, outlier comparisons, and scaling diagnostics. |
 | `src/preprocessing_selection.py` | Fold-contained statistical/tree selection, nested numerical RFECV, PCA, t-SNE, and UMAP. |
 | `src/preprocessing_workflow.py` | Comparison loops, cross-validation, duplicate overlap, and VIF diagnostics. |
+| `src/tabular_stability.py` | Full-history, outcome-purged walk-forward comparison with fixed scaling/company controls. |
 | `src/manual_umap.py` | Local UMAP implementation using only approved numerical libraries. |
 | `scripts/notebook_runtime.py` | Standard-library notebook execution and display capture, with Matplotlib for plots. |
 | `scripts/build_book.py` | Standard-library static book renderer, saved tables/plots, and native MathML. |
@@ -259,6 +409,14 @@ A symlink test may be skipped on Windows if creating symlinks is not permitted.
 | `src/image_inspection.py` | Image counts, metadata, corruption reporting, sample selection, and initial summary. |
 | `src/image_duplicates.py` | pHash candidate search, decoded-pixel identity, and deterministic duplicate keep/exclude decisions. |
 | `src/image_statistics.py` | Full-pixel RGB histograms/KDE and image-level brightness/contrast. |
+| `src/image_transforms.py` | Explicit color units, resize, training pixel normalization, deterministic augmentation. |
+| `src/image_preprocessing_workflow.py` | Verified EDA handoff, conservative scene split, cached experiments, and frozen final pipeline. |
+| `src/image_preprocessing_diagnostics.py` | SSIM/PSNR, KS, joint t-SNE, full PCA, and local-edge diagnostics. |
+| `src/image_preprocessing_reporting.py` | Diagnostic plots, portable tables, and provenance exports. |
+| `src/image_uncertainty.py` | Paired scene-group bootstrap intervals and supplemental evidence/provenance export. |
+| `src/image_validation_audit.py` | Five-fold training-only refits of fixed image candidates, paired differences and computed interpretations. |
+| `src/image_ablation.py` | Validated single-factor removals, resolution sensitivity, missing contrasts and computed ablation interpretations. |
+| `scripts/run_image_ablation.py` | Selective ablation refresh preserving the frozen selection, final artifact and official-test results. |
 | `tests/test_preprocessing.py` | Regression checks for preprocessing and leakage safeguards. |
 | `tests/test_image_inspection.py` | Regression checks for image dataset preparation and initial inspection. |
 | `tests/test_image_duplicates.py` | Duplicate-search completeness, collision handling, and split/label safeguards. |
@@ -352,6 +510,6 @@ builds saved notebook outputs and deploys `_build/html` as a Pages artifact.
 Generated HTML stays out of the source branch; the workflow runs only on manual
 dispatch. Commit and push the reviewed sources before invoking it.
 
-The complete assignment still requires the image preprocessing experiments,
-review of unresolved perceptual matches, and a published single Jupyter Book
-submitted as a GitHub Pages link on Moodle.
+Uncertain perceptual matches remain disclosed in the image chapters.
+Publication of the single Jupyter Book and submission of its GitHub Pages link
+on Moodle remain separate final delivery steps.

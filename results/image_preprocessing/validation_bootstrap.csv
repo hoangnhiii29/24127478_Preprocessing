@@ -1,0 +1,3 @@
+comparison,candidate,reference,candidate_f1_macro,reference_f1_macro,observed_delta,ci_lower,ci_upper,bootstrap_sd,confidence,n_bootstrap,seed,n_images,n_groups,n_classes,multi_image_groups,max_group_size
+LAB_minus_RGB,color_LAB,baseline,0.5449136881081184,0.5432746064068988,0.0016390817012195136,-0.009688554604712152,0.013214860965309817,0.005706882911200371,0.95,2000,42,2790,2786,6,1,5
+augmentation_minus_baseline,augmentation,baseline,0.5497860739843382,0.5432746064068988,0.006511467577439367,-0.001081551623628895,0.014163058231495943,0.0038951161061217096,0.95,2000,42,2790,2786,6,1,5

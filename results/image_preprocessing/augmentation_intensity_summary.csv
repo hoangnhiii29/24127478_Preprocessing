@@ -1,0 +1,13 @@
+view,class_label,images,brightness_mean,contrast_mean
+augmented,buildings,1747,114.87651,53.008286
+augmented,forest,1786,85.5541,38.04318
+augmented,glacier,1914,131.93474,48.479053
+augmented,mountain,1999,119.97284,56.950947
+augmented,sea,1813,123.96119,46.848537
+augmented,street,1898,105.99033,54.227062
+original,buildings,1747,116.31139,54.849125
+original,forest,1786,86.01793,38.874165
+original,glacier,1914,132.51721,49.9201
+original,mountain,1999,120.91464,58.897297
+original,sea,1813,124.0313,48.277527
+original,street,1898,106.63346,55.72884

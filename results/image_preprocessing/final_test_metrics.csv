@@ -1,0 +1,2 @@
+name,size,color_space,normalization,augment,n_train_original,n_train_fit,n_test,accuracy,f1_macro,fit_seconds,predict_seconds,iterations,converged
+final_test,32,RGB,minmax01,True,13947,27894,3000,0.5356666666666666,0.5195321730141883,62.798451100010425,3.9187049999600276,73,True

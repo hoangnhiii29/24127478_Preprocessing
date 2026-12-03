@@ -1,0 +1,4 @@
+split,source_images,retained_images,excluded_images,review_flagged_images,retained_candidate_test_overlap
+pred,7301,7210,91,3,2
+test,3000,3000,0,7,3000
+train,14034,13947,87,30,14

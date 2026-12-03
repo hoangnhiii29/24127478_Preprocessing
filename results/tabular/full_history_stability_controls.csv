@@ -1,0 +1,8 @@
+contrast,left,right,mean_f1_difference,min_f1_difference,max_f1_difference,wins,losses,ties,windows
+selected_minus_minimal,selected,minimal,-0.038551361274924,-0.07217261904761907,0.0341988350070449,1,4,0,5
+selected_minus_default,selected,default,-0.03375316138113993,-0.12481222481222487,0.06700254335677924,2,3,0,5
+minmax_minus_none_company_kept,selected,unscaled_keep_company,-0.03733605191254243,-0.07770666891894484,0.03556744158410119,1,4,0,5
+minmax_minus_none_company_dropped,minmax_drop_company,minimal,-0.03755603273153343,-0.07040206157779194,0.026863941491996224,1,4,0,5
+keep_minus_drop_unscaled,unscaled_keep_company,minimal,-0.001215309362381567,-0.009651448087094838,0.008433887854306099,2,3,0,5
+keep_minus_drop_standard,default,standard_drop_company,-0.0023278232392474505,-0.010160376452511222,0.0076325704801250005,2,3,0,5
+keep_minus_drop_minmax,selected,minmax_drop_company,-0.0009953285433905723,-0.010724845750226475,0.007334893515048679,3,2,0,5
