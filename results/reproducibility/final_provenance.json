@@ -1,5 +1,5 @@
 {
-  "verified_utc": "2026-12-03T20:56:49.704066+00:00",
+  "verified_utc": "2026-12-04T04:55:47.149203+00:00",
   "checks_passed": true,
   "scope": "Successful notebook execution plus explicitly recorded post-execution Markdown corrections",
   "source_snapshot_sha256": "3e2306fe733805df29e8c74ca2785a13036d71ffe176836abbdf2910aa5757c9",
@@ -32,14 +32,14 @@
   },
   "file_sha256": {
     ".gitattributes": "2b4a36b3152af89c2af116c71c13e3d20ee2acb0c8cbc4b468d8e2d388727ae0",
-    ".github/workflows/deploy-book.yml": "d220ef24b0efaec2ad1cfd9bba7f9dcb9e57dc5657cbc9465e0661f368a9c18a",
+    ".github/workflows/deploy-book.yml": "e00d94b181fddd2d3011b3a7954441fbfeb7a74b2455a7d5b0bfb82bcb4a76f5",
     ".gitignore": "6e8647e227c3c7497121f6f06be4afd59922bf58b6c9f3d727316ac5c9867d63",
     "_config.yml": "b7a3045ca3cf258188fdcef26b5722156226f7ec1e8dc33a76521b7577927c47",
     "_toc.yml": "19e70a7618325ec3b7d06314e881905776805d6df68b382a0d068a2eea783b1e",
     "book/01_EDA_tabular.ipynb": "1a6532d07efa9d30b5a1dda1d169e4baebf26662c949cd9c6d356edb5cc0e718",
-    "book/02_preprocessing_tabular.ipynb": "78811f882b792cb179231934afa336069a80932596795f2adf452ce32229fa0e",
+    "book/02_preprocessing_tabular.ipynb": "de84eb895fc612fb47c8d7bc496ad35a99972d80c92e9a93d8d7d75616aa8f94",
     "book/03_EDA_image.ipynb": "d670c4ddf4a2ef854468dd3f205b1ebcf9a7867b16f9de38f5e4d3351868d330",
-    "book/04_preprocessing_image.ipynb": "ae9d3d3314346c7de075ab05483cd4a3e2b98f62d6c03fc5ff19c90734e33abd",
+    "book/04_preprocessing_image.ipynb": "edce26d68c0c7c9b4913dae103098c21f711d4d9f58ae1e2f7e88a08b0dcb62a",
     "book/intro.md": "2051c66f3894bf733ec9b246d459a5a4ce72c0717b5b2aed2e76dbc89713b1e2",
     "README.md": "d0a7d13bba14efba8a3a8edee0342e0e23e9c447706735cb37ed3365f9b11bba",
     "requirements.txt": "a4443c6de88e0ebc412bcfd728a1624160e1f102edfd12d62ac8611266d0ce6a",
@@ -119,9 +119,11 @@
     "results/reproducibility/build.log": "62c469c2764eceeddd0928c736bef7f2a55a0c032e7b7b3e9cbbcb61cef60d88",
     "results/reproducibility/editorial_update.json": "d315cf950c668d255bcc7ac28eab6a08550f70194219b16bf6ece0f2357065c5",
     "results/reproducibility/environment.txt": "170ff3abf61747d8321fe8508452ef6ef24264020e19d82e28bc1e35131e88a6",
+    "results/reproducibility/markdown_cleanup.json": "120a18aa029293ec8bce9bf4a8832f25b430133e0c1b0a4cb22f2e114cd74310",
+    "results/reproducibility/pre_cleanup_provenance.json": "ece0de1d89712c762231666e7e1ad1758d4db03cd53299949a553c6731ec07a3",
     "results/reproducibility/start_snapshot.json": "3e2306fe733805df29e8c74ca2785a13036d71ffe176836abbdf2910aa5757c9",
     "results/reproducibility/tests.log": "3731fc74b3cf04d5a89e2b01179551c5d4eaa088eb795b346a873c8fea7aa5e3",
-    "results/reproducibility/verify_evidence.py": "fa650207f147b9139a24435ccb1bb9778a3c012fa50094aaf10bc2a989f53005",
+    "results/reproducibility/verify_evidence.py": "b97d5e03a6de44171c809dbaf970a7375cd40bc7da0a39aac13c0be7f5efd567",
     "results/tabular/ablation_all.csv": "c8285cd2ea577c9cd74a5504f20438bc1d143f3ea59f3b57e6c5f742394f71c7",
     "results/tabular/company_policy.csv": "bffb75d830d9864ac978a77ce6eb92b037ed6896b8790d37d874f20b81142ea7",
     "results/tabular/country_policy.csv": "4664dc78a74dc32be9378b8ec6ffd04cc8fc14ff517d599fd561411df69afb46",
@@ -262,5 +264,6 @@
     "data/processed/hotel_cancellation_pipeline.pkl": "009963f954c350f5f731f86974cc1b95875328af1e0fc21880622e236e446bf2",
     "data/processed/intel_image_pipeline.pkl": "8729e9cea25372637cb42d477bb114912e95509d7c5c42089748f53b6f96584e",
     ".cache/intel-image-classification/integrity.json": "22279772942fb6cd131fc150228da0f9c32b0cabc07158a2eb4ee0754613bea3"
-  }
+  },
+  "markdown_cleanup_sha256": "120a18aa029293ec8bce9bf4a8832f25b430133e0c1b0a4cb22f2e114cd74310"
 }

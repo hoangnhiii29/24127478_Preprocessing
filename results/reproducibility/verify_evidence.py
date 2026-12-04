@@ -109,26 +109,123 @@ def csv_rows(path):
         return list(csv.DictReader(stream))
 
 
-def verify_editorial(start):
+def verify_cleanup():
+    """Verify the later prose cleanup and reconstruct its historical evidence view."""
+    path = AUDIT / "markdown_cleanup.json"
+    if not path.is_file():
+        return {}
+    record = load(path)
+    require(record.get("schema_version") == 1 and record.get("kind") == "markdown_cleanup",
+            "Unsupported Markdown cleanup record")
+    previous = record["previous_provenance"]
+    require(previous["path"] == "results/reproducibility/pre_cleanup_provenance.json",
+            "Unexpected previous provenance path")
+    archive_path = root_path(previous["path"])
+    check(archive_path, previous["sha256"])
+    archive = load(archive_path)
+    require(archive.get("checks_passed") is True, "Previous provenance did not record success")
+    check(AUDIT / "start_snapshot.json", archive["source_snapshot_sha256"])
+    check(AUDIT / "editorial_update.json", archive["editorial_update_sha256"])
+    notebooks = {"book/02_preprocessing_tabular.ipynb", "book/04_preprocessing_image.ipynb"}
+    require(set(record["notebook_changes"]) == notebooks, "Unexpected cleanup notebooks")
+    historical = {}
+    for rel, change in record["notebook_changes"].items():
+        current_path = root_path(rel)
+        require(change["before_sha256"] == archive["file_sha256"][rel],
+                f"Cleanup baseline does not match previous provenance: {rel}")
+        check(current_path, change["after_sha256"])
+        current = load(current_path)
+        require(unchanged_content(current) == change["unchanged_content_sha256"],
+                f"Code, saved outputs, counts or metadata changed during cleanup: {rel}")
+        original = copy.deepcopy(current)
+        changes, seen = change["cells"], set()
+        require(isinstance(changes, list) and changes, f"Empty cleanup changes: {rel}")
+        for item in changes:
+            position = item["document_cell"] - 1
+            require(type(position) is int and 0 <= position < len(current["cells"]),
+                    f"Invalid cleanup cell position: {rel}")
+            require(position not in seen, f"Duplicate cleanup cell position: {rel}")
+            seen.add(position)
+            cell = current["cells"][position]
+            require(cell["cell_type"] == "markdown" and cell.get("id") == item["id"],
+                    f"Cleanup targets a non-Markdown or different cell: {rel}")
+            require(cell["source"] == item["after_source"]
+                    and item["before_source"] != item["after_source"],
+                    f"Markdown differs from its cleanup record: {rel}, {item['id']}")
+            original["cells"][position]["source"] = item["before_source"]
+        require(unchanged_content(original) == change["unchanged_content_sha256"],
+                f"Cleanup reconstruction changed non-Markdown content: {rel}")
+        original_bytes = (json.dumps(original, ensure_ascii=False, indent=1) + "\n").replace(
+            "\n", "\r\n").encode("utf-8")
+        require(hashlib.sha256(original_bytes).hexdigest() == change["before_sha256"],
+                f"Restoring Markdown does not recover the exact previous notebook bytes: {rel}")
+        historical[current_path] = original_bytes
+
+    workflow = record["workflow_change"]
+    workflow_rel = ".github/workflows/deploy-book.yml"
+    require(workflow["path"] == workflow_rel
+            and workflow["kind"] == "pre_existing_deployment_runner_update",
+            "Unexpected workflow maintenance record")
+    before = workflow["before_content"].encode("utf-8")
+    after = workflow["after_content"].encode("utf-8")
+    require(workflow["before_sha256"] == archive["file_sha256"][workflow_rel]
+            and hashlib.sha256(before).hexdigest() == workflow["before_sha256"],
+            "Workflow baseline does not match previous provenance")
+    old_runner, new_runner = b"runs-on: ubuntu-latest", b"runs-on: ubuntu-24.04"
+    require(before.count(old_runner) == 2 and before.replace(old_runner, new_runner) == after,
+            "Workflow maintenance must contain only the two recorded runner replacements")
+    workflow_path = root_path(workflow_rel)
+    check(workflow_path, workflow["after_sha256"])
+    require(workflow_path.read_bytes() == after, "Workflow differs from recorded maintenance")
+    historical[workflow_path] = before
+
+    tool_rel = "results/reproducibility/verify_evidence.py"
+    tool = record["verification_tool"]
+    require(tool["before_sha256"] == archive["file_sha256"][tool_rel],
+            "Verifier baseline does not match previous provenance")
+    check(root_path(tool_rel), tool["after_sha256"])
+    changed = notebooks | {workflow_rel, tool_rel}
+    check_map({name: expected for name, expected in archive["file_sha256"].items()
+               if name not in changed})
+    check_map(archive["local_artifacts_sha256"])
+    return historical
+
+
+def verify_editorial(start, historical_bytes=None):
+    # Only this older receipt sees the reconstructed, verified historical files.
+    # Execution and experiment checks continue to inspect current files.
+    historical_bytes = historical_bytes or {}
+
+    def read_bytes(path):
+        resolved = Path(path).resolve()
+        return historical_bytes[resolved] if resolved in historical_bytes else resolved.read_bytes()
+
+    def view_check(path, expected):
+        require(hashlib.sha256(read_bytes(path)).hexdigest() == expected, f"Hash mismatch: {path}")
+
+    def view_check_map(mapping):
+        for name, expected in mapping.items():
+            view_check(root_path(name), expected)
+
     path = AUDIT / "editorial_update.json"
     record = load(path)
     require(record.get("schema_version") == 1, "Unsupported editorial record schema")
     require(record.get("kind") == "post_execution_markdown_update", "Wrong editorial record kind")
     check(AUDIT / "start_snapshot.json", record["snapshot_sha256"])
-    check_map(record["preserved_files_sha256"])
+    view_check_map(record["preserved_files_sha256"])
     require(set(record["notebook_changes"]) == {EDITED_NOTEBOOK}, "Unexpected notebook edit")
     require(set(record["file_changes"]) == {"README.md"}, "Unexpected source edit")
 
     for name, expected in start["source"].items():
         if name != "README.md":
-            check(root_path(name), expected)
+            view_check(root_path(name), expected)
 
     readme_change = record["file_changes"]["README.md"]
     require(readme_change["before_sha256"] == start["source"]["README.md"],
             "README baseline does not match the original snapshot")
     readme = root_path("README.md")
-    check(readme, readme_change["after_sha256"])
-    original_bytes = readme.read_bytes()
+    view_check(readme, readme_change["after_sha256"])
+    original_bytes = read_bytes(readme)
     for replacement in reversed(readme_change["replacements"]):
         before = replacement["before"].encode("utf-8")
         after = replacement["after"].encode("utf-8")
@@ -140,13 +237,13 @@ def verify_editorial(start):
 
     notebooks = {}
     for rel, expected in start["notebook_source"].items():
-        notebook = load(root_path(rel))
+        notebook = json.loads(read_bytes(root_path(rel)))
         notebooks[Path(rel).stem] = notebook
         if rel != EDITED_NOTEBOOK:
             require(notebook_source(notebook) == expected, f"Notebook source changed: {rel}")
             continue
         change = record["notebook_changes"][rel]
-        check(root_path(rel), change["after_sha256"])
+        view_check(root_path(rel), change["after_sha256"])
         require(change["before_source_sha256"] == expected, "Wrong executed notebook baseline")
         require(notebook_source(notebook) == change["after_source_sha256"],
                 "Notebook source differs from recorded editorial result")
@@ -289,6 +386,8 @@ def finalize(start, runs):
         "file_sha256": {p.relative_to(ROOT).as_posix(): sha(p) for p in sorted(files)},
         "local_artifacts_sha256": {p.relative_to(ROOT).as_posix(): sha(p) for p in local},
     }
+    if (AUDIT / "markdown_cleanup.json").is_file():
+        proof["markdown_cleanup_sha256"] = sha(AUDIT / "markdown_cleanup.json")
     (AUDIT / "final_provenance.json").write_text(
         json.dumps(proof, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -301,6 +400,8 @@ def verify_staged():
     require(proof.get("checks_passed") is True, "Final proof does not record successful checks")
     check(AUDIT / "start_snapshot.json", proof["source_snapshot_sha256"])
     check(AUDIT / "editorial_update.json", proof["editorial_update_sha256"])
+    if "markdown_cleanup_sha256" in proof:
+        check(AUDIT / "markdown_cleanup.json", proof["markdown_cleanup_sha256"])
     check_map(proof["local_artifacts_sha256"])
     files = dict(proof["file_sha256"])
     files[path.relative_to(ROOT).as_posix()] = sha(path)
@@ -320,7 +421,9 @@ def main():
     args = parser.parse_args()
     try:
         start = load(AUDIT / "start_snapshot.json")
-        _, notebooks = verify_editorial(start)
+        historical = verify_cleanup()
+        verify_editorial(start, historical)
+        notebooks = {name: load(root_path(f"book/{name}.ipynb")) for name in COUNTS}
         runs = verify_runs(notebooks)
         verify_manifests(notebooks)
         print("ALL CHECKS PASSED: execution evidence and recorded Markdown corrections agree")
